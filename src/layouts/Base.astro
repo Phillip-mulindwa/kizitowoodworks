@@ -27,8 +27,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta name="description" content={description} />
     {canonical && !noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#14284B" />
+    <meta name="theme-color" content="#0C0B09" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Opening sequence guard: only switched on when JavaScript runs, so it can never hide the page otherwise
+      try { if (!sessionStorage.getItem('kw-intro') && matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('intro-on'); } catch (e) {}
+    </script>
     <link rel="preload" href="/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />

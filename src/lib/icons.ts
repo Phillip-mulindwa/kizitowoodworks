@@ -1,5 +1,3 @@
-import { cloudPath } from './cloud';
-
 /**
  * Technical icon set. 24 × 24 grid, 1.5 px stroke, no fills (docs/BRIEF.md section 7).
  * Each value is SVG markup drawn inside <svg viewBox="0 0 24 24">.
@@ -27,7 +25,6 @@ export const icons = {
   dimension: '<path d="M3 12H21M3 7.5v9M21 7.5v9M6 10l-3 2 3 2M18 10l3 2-3 2"/>',
   section: '<circle cx="12" cy="12" r="6"/><path d="M6 12H18M1.5 12H6M18 12h4.5M12 6l3.5-3.5"/>',
   level: '<path d="M2.5 16.5H21.5M8.5 9.5l3.5 7 3.5-7Z"/><path d="M12 3.5v3"/>',
-  revision: `<path d="${cloudPath(4.5, 6.5, 15, 11, 2.5)}"/>`,
 } as const;
 
 export type IconName = keyof typeof icons;

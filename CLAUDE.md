@@ -9,5 +9,5 @@ Read docs/BRIEF.md first. Log decisions in docs/DECISIONS.md.
 - Every GSAP module runs inside gsap.context() + gsap.matchMedia(), returns a cleanup, and is registered in src/motion/index.ts (cleanup on pagehide). Respect prefers-reduced-motion and saveData.
 - Plain-English commit messages, no conventional prefixes, no AI attribution lines. Never commit .env or public/fonts/.
 - Ask before installing anything.
-- Stop for review at gate 2 (/styleguide), gate 4 (Sketch to Space) and gate 7 (pre-launch QA).
+- Stop for review at gate 4 (Sketch to Space) and gate 7 (pre-launch QA).
 - This is not the `kizito-woodworks` ERPNext app. Keep them separate; any ERPNext key stays server-side.

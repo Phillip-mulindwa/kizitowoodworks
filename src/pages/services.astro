@@ -4,6 +4,7 @@ import TitleBlock from '../components/ui/TitleBlock.astro';
 import WorkCard from '../components/WorkCard.astro';
 import Lightbox from '../components/Lightbox.astro';
 import Icon from '../components/ui/Icon.astro';
+import { getImage } from 'astro:assets';
 import { getWork, countBy, countLabel, type SectorId } from '../lib/work';
 
 const work = await getWork();
@@ -17,15 +18,27 @@ const services: { id: SectorId; title: string; text: string; includes: string[] 
   { id: 'furniture', title: 'Furniture', text: 'Drawer units, cabinets and counters made to measure, and furniture repaired, refinished and reupholstered.', includes: ['Made-to-measure pieces', 'Repair and refinishing', 'Upholstery'] },
   { id: 'doors', title: 'Doors', text: 'Panel doors made and finished in our workshop yard.', includes: ['Panel doors', 'Finishing and spraying'] },
 ];
+const previews = Object.fromEntries(await Promise.all(services.map(async (s) => {
+  const first = work.find((w) => w.data.category === s.id && w.data.kind === 'photo' && w.data.stage === 'finished') ?? work.find((w) => w.data.category === s.id);
+  return [s.id, first ? (await getImage({ src: first.data.image, width: 640 })).src : ''];
+})));
 ---
 <Base title="Services" description="Kitchens and bathrooms, wardrobes and closets, TV walls, office and reception joinery, furniture, repair, upholstery and doors, by Kizito Woodworks in Uganda.">
-  <header class="page-head drafting">
+  <header class="page-head">
     <div class="wrap">
       <TitleBlock no="02" title="Services" meta={`${services.length} trades`} />
       <h1 data-reveal="lines">One workshop, <em>from the drawing to the last handle.</em></h1>
       <nav class="jump" aria-label="Services on this page">
-        <ul role="list">
-          {services.map((s, i) => <li><a class="link" href={`#${s.id}`}><span class="label">{String(i + 1).padStart(2, '0')}</span> {s.title}</a></li>)}
+        <ul role="list" data-preview-list>
+          {services.map((s, i) => (
+            <li data-preview={previews[s.id]}>
+              <a href={`#${s.id}`}>
+                <span class="label label--gold">{String(i + 1).padStart(2, '0')}</span>
+                <span class="jump__name">{s.title}</span>
+                <span class="caption">{countLabel(countBy(work, s.id))}</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>
@@ -58,7 +71,7 @@ const services: { id: SectorId; title: string; text: string; includes: string[] 
     );
   })}
 
-  <section class="section on-dark cta">
+  <section class="section is-navy cta">
     <div class="wrap cta__inner">
       <h2>Not sure which one? <em>Send us a photo of the room.</em></h2>
       <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
@@ -68,15 +81,19 @@ const services: { id: SectorId; title: string; text: string; includes: string[] 
 </Base>
 
 <style>
-  .page-head { padding-block: clamp(48px, 8vw, 112px) var(--s-8); border-bottom: 1px solid var(--rule); }
+  .page-head { padding-block: clamp(48px, 8vw, 112px) var(--s-8); border-bottom: 1px solid var(--line); }
   .page-head .wrap { display: grid; gap: var(--s-6); }
-  .page-head h1 { font-size: var(--step-5); max-width: 18ch; color: var(--blue-900); }
-  .page-head h1 em { color: var(--gold-700); }
-  .jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
-  .jump .label { color: var(--gold-700); }
+  .page-head h1 { font-size: var(--step-5); max-width: 18ch; color: var(--bone); }
+  .page-head h1 em { color: var(--gold); }
+  .jump ul { list-style: none; padding: 0; margin-top: var(--s-8); border-top: 1px solid var(--line); }
+  .jump li { max-width: none; }
+  .jump a { display: grid; grid-template-columns: 48px 1fr auto; align-items: baseline; gap: var(--s-4); padding-block: clamp(14px, 2vw, 26px); border-bottom: 1px solid var(--line); transition: padding 0.6s var(--ease-settle), color 0.4s; }
+  .jump__name { font: 400 var(--step-3) / 1 var(--font-display); letter-spacing: -0.04em; }
+  .jump a:hover { padding-left: var(--s-5); color: var(--gold); }
 
-  .svc { scroll-margin-top: 90px; border-bottom: 1px solid var(--rule); }
-  .svc--alt { background: var(--paper-pure); }
+  .svc { scroll-margin-top: 90px; border-bottom: 1px solid var(--line); }
+  .svc .btn { border-radius: 999px; }
+  .svc--alt { background: var(--ink-2); }
   .svc__grid { display: grid; gap: var(--s-8); align-items: start; }
   @media (min-width: 1024px) {
     .svc__grid { grid-template-columns: 5fr 7fr; }
@@ -84,11 +101,11 @@ const services: { id: SectorId; title: string; text: string; includes: string[] 
     .svc__text { position: sticky; top: 120px; }
   }
   .svc__text { display: grid; gap: var(--s-5); justify-items: start; }
-  .svc h2 { font-size: var(--step-4); color: var(--blue-900); }
+  .svc h2 { font-size: var(--step-4); color: var(--bone); }
   .svc__lead { font-size: var(--step-1); }
   .svc__list { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
-  .svc__list li { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--rule); min-width: 260px; }
-  .svc__list :global(.icon) { color: var(--gold-700); flex: none; }
+  .svc__list li { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--line); min-width: 260px; }
+  .svc__list :global(.icon) { color: var(--gold); flex: none; }
   .svc__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-2); }
   .svc__media { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: start; }
   /* Stagger the right-hand column, like prints pinned to a board */
@@ -98,5 +115,5 @@ const services: { id: SectorId; title: string; text: string; includes: string[] 
 
   .cta__inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-6); }
   .cta h2 { font-size: var(--step-4); max-width: 22ch; }
-  .cta h2 em { color: var(--gold-200); }
+  .cta h2 em { color: var(--gold); }
 </style>

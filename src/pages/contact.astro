@@ -9,7 +9,7 @@ const site = await getSite();
 const options = [...sectors.map((s) => ({ id: s.id, label: s.label })), { id: 'repair', label: 'Repair or upholstery' }, { id: 'other', label: 'Something else' }];
 ---
 <Base title="Contact" description="Start a project with Kizito Woodworks. Send us your idea on WhatsApp, call +256 772 490009 or email kizitowoodworks@gmail.com.">
-  <section class="contact drafting">
+  <section class="contact page-head">
     <div class="wrap contact__grid">
       <div class="contact__intro">
         <TitleBlock no="05" title="Contact" meta={site.country} />
@@ -64,7 +64,7 @@ const options = [...sectors.map((s) => ({ id: s.id, label: s.label })), { id: 'r
         </div>
         <div class="actions">
           <button class="btn" type="submit" name="via" value="whatsapp"><Icon name="message" size={20} /> Send on WhatsApp</button>
-          <button class="btn btn--outline" type="submit" name="via" value="email"><Icon name="mail" size={20} /> Send by email</button>
+          <button class="btn btn--ghost" type="submit" name="via" value="email"><Icon name="mail" size={20} /> Send by email</button>
         </div>
         <p class="form-status" role="status" aria-live="polite" id="q-status"></p>
       </form>
@@ -127,14 +127,14 @@ const options = [...sectors.map((s) => ({ id: s.id, label: s.label })), { id: 'r
   .contact__grid { display: grid; gap: var(--s-9); align-items: start; }
   @media (min-width: 1024px) { .contact__grid { grid-template-columns: 5fr 6fr; } }
   .contact__intro { display: grid; gap: var(--s-6); justify-items: start; }
-  h1 { font-size: var(--step-5); color: var(--blue-900); max-width: 14ch; }
-  h1 em { color: var(--gold-700); }
+  h1 { font-size: var(--step-5); color: var(--bone); max-width: 14ch; }
+  h1 em { color: var(--gold); }
   .lead { font-size: var(--step-1); max-width: 40ch; }
   .direct { list-style: none; padding: 0; display: grid; gap: var(--s-5); width: 100%; }
-  .direct li { display: flex; gap: var(--s-4); align-items: flex-start; padding-top: var(--s-4); border-top: 1px solid var(--rule); }
-  .direct :global(.icon) { color: var(--gold-700); flex: none; margin-top: 2px; }
+  .direct li { display: flex; gap: var(--s-4); align-items: flex-start; padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .direct :global(.icon) { color: var(--gold); flex: none; margin-top: 2px; }
   .direct div { display: grid; gap: var(--s-1); }
-  .enquiry { display: grid; gap: var(--s-6); padding: clamp(var(--s-5), 4vw, var(--s-8)); background: var(--paper-pure); border: 1px solid var(--rule); box-shadow: 0 40px 80px -50px rgb(10 22 40 / 0.35); }
+  .enquiry { display: grid; gap: var(--s-6); padding: clamp(var(--s-5), 4vw, var(--s-8)); background: var(--ink-3); border: 1px solid var(--line); box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.6); }
   .row { display: grid; gap: var(--s-6) var(--gutter); }
   @media (min-width: 640px) { .row { grid-template-columns: 1fr 1fr; } }
   .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }

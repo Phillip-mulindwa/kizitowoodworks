@@ -58,3 +58,15 @@ Six clients are listed in src/content/clients.json, all with `permissionConfirme
 - Videos are re-encoded to H.264 without sound, load only when played, and preview silently on hover (mouse only, off with reduced motion or data saver).
 
 **Pages:** Home, Work (filter by sector, shareable `?c=` links, full-screen viewer), Services (each trade shown with its own work), Contact (the form writes a WhatsApp message or an email; no server needed). Materials and Studio stay hidden until there is real content for them.
+
+## Dark cinematic redesign (owner rejected the light palette)
+
+The owner said the light version did not look premium, the colour was off and nothing moved. They chose "Dark cinematic" from three directions.
+
+**Palette:** warm ink `#0C0B09` (raised `#14130F`, `#1D1B17`), night navy `#121A28` for the Sketch to Space section, bone `#EDE8DF` for text, champagne gold `#C9A97C` used sparingly. All text pairings pass AA on rendered pages at 375 and 1440 px. The outlined words in the sector band are decorative (transparent fill), so the scanner's 1:1 on them is expected.
+
+**The photos and films carry the site.** The hero is three real workshop films side by side (one on phones). Type is huge and light; headings never go bold.
+
+**Landing motion:** an opening sequence deals real project photos onto the screen and the last one grows into the hero. It runs once per browser session, can be skipped by click or key, and never runs with reduced motion. The room tiles start scattered and settle into the grid as you scroll. Sketch to Space is pinned on desktop and scrubbed on phones. Selected work scrolls sideways on desktop. With reduced motion everything is visible and still (tested).
+
+**`/styleguide` was removed.** It showed the old light system; gate 2 is passed by the rebuilt pages themselves.

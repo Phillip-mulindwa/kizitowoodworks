@@ -3,24 +3,24 @@ import { getSite, whatsappUrl, nav } from '../lib/site';
 const site = await getSite();
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer on-dark">
+<footer class="site-footer">
   <div class="wrap">
     <div class="top">
-      <img src="/brand/k-lockup-rev.svg" alt="Kizito Woodworks" width="263" height="85" loading="lazy" />
-      <p class="lead">Bring us the idea. <em>We'll build the room.</em></p>
+      <p class="big">Bring us the idea. <em>We'll build the room.</em></p>
+      <a class="btn" href="/contact" data-magnetic>Start a project <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="cols">
       <div>
         <p class="label">Pages</p>
-        <ul>{nav.filter((l) => l.ready).map((l) => <li><a class="link" href={l.href}>{l.label}</a></li>)}</ul>
+        <ul role="list"><li><a class="link" href="/">Home</a></li>{nav.filter((l) => l.ready).map((l) => <li><a class="link" href={l.href}>{l.label}</a></li>)}</ul>
       </div>
       <div>
         <p class="label">Call</p>
-        <ul>{site.phones.map((p) => <li><a class="link" href={`tel:${p.e164}`}>{p.display}</a></li>)}</ul>
+        <ul role="list">{site.phones.map((p) => <li><a class="link" href={`tel:${p.e164}`}>{p.display}</a></li>)}</ul>
       </div>
       <div>
         <p class="label">Write</p>
-        <ul>
+        <ul role="list">
           <li><a class="link" href={whatsappUrl(site.whatsapp)} rel="noopener" target="_blank">WhatsApp</a></li>
           <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
         </ul>
@@ -28,22 +28,22 @@ const year = new Date().getFullYear();
       <div>
         <p class="label">Where</p>
         <p>{[site.address, site.city, site.country].filter(Boolean).join(', ')}</p>
-        {site.hours?.map((h) => <p class="caption">{h.days}: {h.time}</p>)}
       </div>
     </div>
-    <p class="legal caption">© {year} {site.name}</p>
+    <div class="mark" aria-hidden="true">Kizito</div>
+    <div class="legal caption"><span>© {year} {site.name}</span><span>Kitchens · Wardrobes · Interiors</span></div>
   </div>
 </footer>
 
 <style>
-  .site-footer { padding-block: var(--s-9) var(--s-6); }
-  .top { display: grid; gap: var(--s-5); padding-bottom: var(--s-7); border-bottom: 1px solid color-mix(in srgb, var(--gold-200) 35%, transparent); }
-  .top img { width: clamp(200px, 26vw, 263px); }
-  .lead { font: 400 var(--step-3) / 1.1 var(--font-display); max-width: 20ch; }
-  .lead em { color: var(--gold-200); }
-  .cols { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); padding-block: var(--s-7); }
-  .cols ul { list-style: none; padding: 0; display: grid; gap: var(--s-2); margin-top: var(--s-3); }
-  .cols .label + p { margin-top: var(--s-3); }
-  .legal { color: color-mix(in srgb, var(--paper) 60%, transparent); }
-  @media (min-width: 900px) { .top { grid-template-columns: auto 1fr; align-items: end; justify-items: end; } }
+  .site-footer { padding-top: var(--section); background: var(--ink); border-top: 1px solid var(--line); overflow: hidden; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-6); padding-bottom: var(--s-8); }
+  .big { font: 400 var(--step-4) / 1 var(--font-display); letter-spacing: -0.04em; max-width: 16ch; }
+  .big em { font-style: normal; color: var(--gold); }
+  .cols { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); padding-block: var(--s-7); border-top: 1px solid var(--line); }
+  .cols ul { list-style: none; padding: 0; display: grid; gap: var(--s-2); margin-top: var(--s-3); color: var(--bone-2); }
+  .cols .label + p { margin-top: var(--s-3); color: var(--bone-2); }
+  /* The name, set huge and cut off by the page edge */
+  .mark { font: 400 clamp(6rem, 27vw, 26rem) / 0.78 var(--font-display); letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgb(201 169 124 / 0.35); margin-top: var(--s-6); white-space: nowrap; user-select: none; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-5); border-top: 1px solid var(--line); }
 </style>

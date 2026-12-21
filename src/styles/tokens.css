@@ -1,59 +1,49 @@
 /*
- * Kizito Woodworks design tokens. Single source of truth, see docs/BRIEF.md section 7.
- * Contrast ratios are calculated on /styleguide.
+ * Kizito Woodworks: "Dark cinematic". Warm black, bone white, champagne gold.
+ * Gold is an accent (numbers, lines, one word), never a fill.
  */
 :root {
-  /* Colour: blue leads (~60%), warm white breathes (~30%), gold and maroon share the rest */
-  --blue-900: #0a1628; /* midnight ink: dark sections, footer */
-  --blue-800: #13325f; /* sapphire: headings, body, primary buttons */
-  --blue-500: #2b62b5; /* drafting line: drawings, links, focus rings */
-  --blue-100: #e6edf8; /* blueprint tint: grid, washes */
-  --paper: #f6f0e6;    /* warm linen: main background */
-  --paper-pure: #fcf9f3; /* cards, form fields */
-  --gold-500: #c39a57; /* brushed brass: rules, tape, icons, LARGE display only */
-  --gold-700: #85632e; /* deep brass: small gold text on paper */
-  --gold-200: #e3cb98; /* light brass: gold text on midnight */
-  --maroon-600: #7c2f3b; /* wine: revision cloud, pressed and selected states */
-  --grey-600: #59606e; /* captions, metadata */
+  --ink: #0c0b09;       /* page background: warm black */
+  --ink-2: #14130f;     /* raised sections */
+  --ink-3: #1d1b17;     /* cards, fields */
+  --navy: #121a28;      /* deep navy panel, used once or twice per page */
+  --bone: #ede8df;      /* text */
+  --bone-2: #bdb6aa;    /* secondary text */
+  --muted: #918a7e;     /* captions, metadata */
+  --gold: #c9a97c;      /* champagne gold accent */
+  --gold-deep: #8e7754; /* gold hairlines */
+  --wine: #e09a9a;      /* errors, readable on ink */
+  --line: rgb(237 232 223 / 0.12);
+  --line-strong: rgb(237 232 223 / 0.28);
+  --field: #75705f;     /* field and chip borders: 3:1 or more on ink */
+  --focus: var(--gold);
 
-  --rule: color-mix(in srgb, var(--blue-800) 15%, transparent);
-  --focus: var(--blue-500);
-
-  /* Type */
   --font-display: 'Aeonik', 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Berkelium Sans', 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  /* Fluid scale: ratio 1.25 on mobile rising to 1.333 on desktop */
-  --step--1: clamp(0.83rem, 0.8rem + 0.1vw, 0.875rem);
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.85rem);
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-  --step-1: clamp(1.25rem, 1.18rem + 0.35vw, 1.42rem);
-  --step-2: clamp(1.56rem, 1.42rem + 0.7vw, 1.89rem);
-  --step-3: clamp(1.95rem, 1.7rem + 1.25vw, 2.52rem);
-  --step-4: clamp(2.44rem, 2rem + 2.2vw, 3.36rem);
-  --step-5: clamp(3.05rem, 2.3rem + 3.7vw, 4.47rem);
-  --step-display: clamp(3.5rem, 11vw, 10rem);
-  --measure: 66ch;
+  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
+  --step-3: clamp(1.9rem, 1.5rem + 1.8vw, 3.2rem);
+  --step-4: clamp(2.4rem, 1.7rem + 3.4vw, 5rem);
+  --step-5: clamp(3rem, 1.8rem + 6vw, 8rem);
+  --step-display: clamp(3.4rem, 1rem + 10.5vw, 13rem);
+  --measure: 62ch;
 
-  /* Space: 4 px base */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
   --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px; --s-11: 192px;
-  --section: clamp(var(--s-8), 9vw, var(--s-10));
+  --section: clamp(96px, 13vw, 200px);
 
-  /* Grid */
-  --gutter: 24px;
-  --margin: clamp(16px, 5vw, 80px);
-  --max: 1440px;
-
-  /* Shape */
-  --radius-0: 0;
+  --gutter: clamp(16px, 2vw, 28px);
+  --margin: clamp(20px, 4.5vw, 72px);
+  --max: 1680px;
   --radius-field: 2px;
-  --hairline: 1px solid var(--rule);
 
-  /* Motion (mirrored in src/motion/tokens.ts) */
   --dur-fast: 0.3s;
   --dur-base: 0.7s;
   --dur-slow: 1.2s;
-  --ease-craft: cubic-bezier(0.215, 0.61, 0.355, 1); /* ~ power3.out */
-  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);      /* ~ expo.out */
+  --ease-craft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -1,27 +1,16 @@
 ---
-/**
- * Section label styled as a drawing title block: DWG 02 / KITCHENS / SCALE 1:20.
- * `meta` is optional and only for real information (a scale, a sheet count, a place).
- */
-interface Props {
-  no: string;
-  title: string;
-  meta?: string;
-  as?: 'p' | 'div';
-}
+/** Section label: a gold number, a hairline and the section name. "01 ——— Work" */
+interface Props { no: string; title: string; meta?: string; as?: 'p' | 'div' }
 const { no, title, meta, as: Tag = 'p' } = Astro.props;
 ---
 <Tag class="tblock label">
-  <span class="tblock__no">DWG {no}</span>
-  <span class="tblock__title">{title}</span>
+  <span class="tblock__no">{no}</span><span class="tblock__line" aria-hidden="true"></span><span>{title}</span>
   {meta && <span class="tblock__meta">{meta}</span>}
 </Tag>
 
 <style>
-  /* Each part is its own bordered cell, so the block still reads as a title block when it wraps */
-  .tblock { --tb: var(--rule); display: inline-flex; flex-wrap: wrap; width: fit-content; max-width: 100%; padding: 1px 0 0 1px; }
-  .tblock > span { padding: 6px 10px; border: 1px solid var(--tb); margin: -1px 0 0 -1px; }
-  .tblock__no { color: var(--blue-800); }
-  :global(.on-dark) .tblock { --tb: color-mix(in srgb, var(--gold-200) 40%, transparent); }
-  :global(.on-dark) .tblock__no { color: var(--paper); }
+  .tblock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .tblock__no { color: var(--gold); }
+  .tblock__line { width: 40px; height: 1px; background: var(--gold-deep); }
+  .tblock__meta { margin-left: var(--s-3); padding-left: var(--s-3); border-left: 1px solid var(--line-strong); }
 </style>

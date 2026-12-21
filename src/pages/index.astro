@@ -2,73 +2,103 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TitleBlock from '../components/ui/TitleBlock.astro';
-import WorkCard from '../components/WorkCard.astro';
 import Lightbox from '../components/Lightbox.astro';
-import Dimension from '../components/ui/Dimension.astro';
-import { getSite, whatsappUrl } from '../lib/site';
+import { getSite } from '../lib/site';
 import { getWork, sectors, countBy, countLabel } from '../lib/work';
 
 const site = await getSite();
-const primary = site.phones[0];
-const wa = whatsappUrl(site.whatsapp, ['Hello Kizito Woodworks, I would like to talk about a project.']);
 const work = await getWork();
+const byId = (id: string) => work.find((w) => w.id === id)!;
 
-const hero = work.find((w) => w.id === 'v16-wardrobes')!;
-const heroPoster = await getImage({ src: hero.data.image, width: 720 });
+// Hero: three vertical films side by side (one on phones)
+const heroIds = ['v02-kitchens', 'v16-wardrobes', 'v19-wardrobes'];
+const heroFilms = await Promise.all(heroIds.map(async (id) => {
+  const w = byId(id);
+  return { id, title: w.data.title, video: w.data.video!, poster: (await getImage({ src: w.data.image, width: 720 })).src };
+}));
 
-// One cover per sector: the first featured finished photo, else the first finished photo
-const covers = sectors
-  .map((s) => {
-    const items = work.filter((w) => w.data.category === s.id);
-    const cover = items.find((w) => w.data.kind === 'photo' && w.data.featured && w.data.stage === 'finished')
-      ?? items.find((w) => w.data.kind === 'photo' && w.data.stage === 'finished')
-      ?? items[0];
-    return cover ? { ...s, cover, count: countBy(work, s.id) } : null;
-  })
-  .filter((x) => x !== null);
+// Opening sequence: finished photos dealt onto the screen; the last card is the centre film's poster
+const introIds = ['p22-kitchens', 'p33-tv-walls', 'p12-wardrobes', 'p29-offices', 'p36-tv-walls', 'p28-kitchens', 'p35-wardrobes'];
+const introCards = await Promise.all(introIds.map(async (id) => (await getImage({ src: byId(id).data.image, width: 640 })).src));
+introCards.push(heroFilms[1].poster);
 
+// One cover per sector
+const covers = sectors.map((s) => {
+  const items = work.filter((w) => w.data.category === s.id);
+  const cover = items.find((w) => w.data.kind === 'photo' && w.data.featured && w.data.stage === 'finished')
+    ?? items.find((w) => w.data.kind === 'photo' && w.data.stage === 'finished') ?? items[0];
+  return cover ? { ...s, cover, count: countBy(work, s.id) } : null;
+}).filter((x) => x !== null);
 const coverIds = new Set(covers.map((c) => c.cover.id));
-const selected = work.filter((w) => w.data.featured && w.id !== hero.id && !coverIds.has(w.id)).slice(0, 9);
+
+// Sideways reel: finished photos not already used above
+const reel = await Promise.all(
+  work.filter((w) => w.data.kind === 'photo' && w.data.stage === 'finished' && !coverIds.has(w.id) && !introIds.includes(w.id))
+    .slice(0, 10)
+    .map(async (w) => ({ w, full: (await getImage({ src: w.data.image, width: 1600 })).src })),
+);
+
+const sketchPhoto = byId('p35-wardrobes');
 ---
 <Base title="Home" description="Kizito Woodworks makes kitchens, wardrobes, closets, TV walls, reception counters, furniture and doors in Uganda. Bring us the idea and we will build the room.">
-  <section class="hero">
-    <div class="wrap hero__grid">
-      <div class="hero__text">
-        <TitleBlock no="00" title="Bespoke joinery and interiors" meta={site.country} />
-        <h1 data-reveal="lines">Bring us the idea. <em>We'll build the room.</em></h1>
-        <p class="intro" data-reveal="fade">Kitchens, wardrobes, closets, TV walls and reception counters, made in our workshop and fitted on site.</p>
-        <div class="ctas" data-reveal="fade">
-          <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--outline" href={`tel:${primary.e164}`}>Call {primary.display}</a>
+  <div class="intro" data-intro aria-hidden="true">
+    <p class="intro__word" data-intro-word><span>Kizito</span> <span>Woodworks</span></p>
+    {introCards.map((src) => <img class="intro__card" data-intro-card src={src} alt="" />)}
+  </div>
+
+  <section class="hero" data-hero>
+    <div class="hero__media" data-hero-media>
+      {heroFilms.map((f, i) => (
+        <div class:list={['hero__film', `hero__film--${i}`]}>
+          <video muted loop playsinline preload="none" poster={f.poster} data-src={f.video} aria-label={f.title}></video>
         </div>
+      ))}
+    </div>
+    <div class="hero__shade" data-hero-shade></div>
+    <div class="wrap hero__text" data-hero-text>
+      <p class="label label--gold">Kitchens · Wardrobes · Interiors · {site.country}</p>
+      <h1 class="hero__title" data-reveal="lines">Bring us the idea. <em>We'll build the room.</em></h1>
+      <div class="hero__foot">
+        <p class="lede">Made in our workshop. Fitted in homes and offices.</p>
+        <a class="btn" href="/work" data-magnetic>See the work <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-      <figure class="hero__media">
-        <div class="hero__frame" data-reveal="image">
-          <video class="hero__video" muted loop playsinline preload="none" poster={heroPoster.src} data-autoplay src={hero.data.video} aria-label={hero.data.title}></video>
-        </div>
-        <Dimension class="hero__dim-v" value="Floor to ceiling" orientation="vertical" />
-        <figcaption class="caption"><span class="label">On site</span> {hero.data.title}</figcaption>
-      </figure>
+    </div>
+    <span class="hero__scroll label" aria-hidden="true">Scroll</span>
+  </section>
+
+  <div class="band" data-marquee data-speed="45">
+    <div class="band__track" data-marquee-track>
+      {sectors.map((s) => <span class="band__item">{s.label}<span class="band__star" aria-hidden="true">✦</span></span>)}
+    </div>
+  </div>
+
+  <section class="section statement" aria-label="About">
+    <div class="wrap">
+      <TitleBlock no="01" title="The workshop" />
+      <p class="statement__text" data-words>
+        We make kitchens, wardrobes, walk-in closets, TV walls and reception counters for homes and offices in Uganda. Every piece is drawn to the room, built in our workshop and fitted on site.
+      </p>
     </div>
   </section>
 
-  <section class="section sectors" aria-labelledby="sectors-h">
+  <section class="section rooms" aria-labelledby="rooms-h">
     <div class="wrap">
-      <header class="sec-head">
-        <TitleBlock no="01" title="What we make" meta={`${work.length} pieces of work`} />
-        <h2 id="sectors-h" data-reveal="lines">Every room, <em>made to measure.</em></h2>
+      <header class="head">
+        <TitleBlock no="02" title="What we make" meta={`${work.length} pieces of work`} />
+        <h2 id="rooms-h" data-reveal="lines">Every room, <em>made to measure.</em></h2>
       </header>
-      <ul class="sectors__grid" role="list">
+      <ul class="rooms__grid" role="list" data-assemble>
         {covers.map((s, i) => (
-          <li>
-            <a class="sector" href={`/work?c=${s.id}`}>
-              <div class="sector__img" data-reveal="image">
-                <Image src={s.cover.data.image} alt="" widths={[360, 540, 800]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+          <li data-assemble-item class:list={['rooms__cell', `rooms__cell--${i}`]}>
+            <a class="room" href={`/work?c=${s.id}`}>
+              <div class="room__img">
+                <Image src={s.cover.data.image} alt="" widths={[400, 640, 900]} sizes="(min-width: 1024px) 33vw, 50vw" />
               </div>
-              <div class="sector__text">
-                <span class="label">0{i + 1}</span>
-                <span class="sector__name">{s.label}</span>
-                <span class="caption">{countLabel(s.count)}</span>
+              <div class="room__text">
+                <span class="label label--gold">0{i + 1}</span>
+                <span class="room__name">{s.label}</span>
+                <span class="room__count caption">{countLabel(s.count)}</span>
+                <span class="room__arrow" aria-hidden="true">→</span>
               </div>
             </a>
           </li>
@@ -77,125 +107,166 @@ const selected = work.filter((w) => w.data.featured && w.id !== hero.id && !cove
     </div>
   </section>
 
-  <section class="section on-dark drawing" aria-labelledby="drawing-h">
-    <div class="wrap drawing__grid">
-      <div class="drawing__text">
-        <TitleBlock no="02" title="How it starts" />
-        <h2 id="drawing-h" data-reveal="lines">Every piece starts <em>as a drawing.</em></h2>
-        <p>Send a photo of the room and a rough size. We draw it to fit, agree the finishes with you, build it in the workshop and fit it on site.</p>
-        <a class="btn" href="/services">See our services <span class="arrow" aria-hidden="true">→</span></a>
+  <section class="sketch is-navy" data-sketch aria-labelledby="sketch-h">
+    <div class="wrap sketch__grid" data-sketch-stage>
+      <div class="sketch__text">
+        <TitleBlock no="03" title="Sketch to space" />
+        <h2 id="sketch-h">From a line <em>to a room.</em></h2>
+        <ol class="sketch__steps" role="list">
+          <li data-sketch-step><span class="label label--gold">01</span><div><h3>Drawn</h3><p>You send a photo and a rough size. We draw it to fit the wall.</p></div></li>
+          <li data-sketch-step><span class="label label--gold">02</span><div><h3>Built</h3><p>Cut, assembled and finished in our workshop.</p></div></li>
+          <li data-sketch-step><span class="label label--gold">03</span><div><h3>Fitted</h3><p>Installed on site, down to the handles.</p></div></li>
+        </ol>
       </div>
-      <figure class="drawing__fig">
-        <svg data-draw="scrub" viewBox="0 0 420 470" role="img" aria-labelledby="elev-title">
-          <title id="elev-title">Line drawing of a three-door wardrobe, front elevation</title>
-          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-            <path data-line data-line-order="0" d="M40 40H380V420H40Z" />
-            <path data-line data-line-order="1" d="M40 400H380" />
-            <path data-line data-line-order="2" d="M153 40V400M266 40V400" />
-            <path data-line data-line-order="3" d="M266 150H380M266 260H380" />
-            <path data-line data-line-order="4" d="M58 60H135V380H58ZM171 60H248V380H171Z" />
-            <path data-line data-line-order="5" stroke-width="2.5" d="M143 200V240M163 200V240M350 105V95M350 205V195M350 315V305" />
+      <div class="sketch__stage">
+        <svg class="sketch__svg" viewBox="0 0 420 470" role="img" aria-label="Line drawing of a wardrobe, front elevation (illustration)">
+          <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square">
+            <path data-line d="M40 40H380V420H40Z" />
+            <path data-line d="M40 400H380" />
+            <path data-line d="M153 40V400M266 40V400" />
+            <path data-line d="M266 150H380M266 260H380" />
+            <path data-line d="M58 60H135V380H58ZM171 60H248V380H171Z" />
+            <path data-line stroke-width="2.2" d="M143 200V240M163 200V240M350 105V95M350 205V195M350 315V305" />
           </g>
-          <g fill="none" stroke="var(--gold-200)" stroke-width="1">
+          <g fill="none" stroke="var(--gold)" stroke-width="1">
             <path data-dim d="M40 20H380M40 14V26M380 14V26M36 24L44 16M376 24L384 16" />
             <path data-dim d="M400 40V420M394 40H406M394 420H406M396 44L404 36M396 424L404 416" />
           </g>
-          <g class="dimtext" fill="var(--gold-200)">
+          <g class="dimtext" fill="var(--gold)">
             <text data-dim x="210" y="12" text-anchor="middle">WIDTH TO SUIT</text>
             <text data-dim x="414" y="230" text-anchor="middle" transform="rotate(90 414 230)">HEIGHT TO SUIT</text>
-            <text data-dim x="40" y="450">KW · ELEVATION A</text>
           </g>
         </svg>
-        <figcaption class="caption">Illustration</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section selected" aria-labelledby="selected-h">
-    <div class="wrap">
-      <header class="sec-head sec-head--row">
-        <div>
-          <TitleBlock no="03" title="Selected work" />
-          <h2 id="selected-h" data-reveal="lines">Recent pieces, <em>straight from site.</em></h2>
+        <div class="sketch__photo" data-sketch-photo>
+          <Image src={sketchPhoto.data.image} alt={sketchPhoto.data.title} widths={[500, 800]} sizes="(min-width: 1024px) 40vw, 90vw" />
         </div>
-        <a class="btn btn--outline" href="/work">See all {work.length} <span class="arrow" aria-hidden="true">→</span></a>
-      </header>
-      <div class="masonry">
-        {selected.map((item) => <WorkCard item={item} />)}
+        <p class="sketch__note caption">Drawing: illustration. Photo: {sketchPhoto.data.title.toLowerCase()}, fitted.</p>
       </div>
     </div>
   </section>
 
-  <section class="section start drafting" aria-labelledby="start-h">
-    <div class="wrap start__inner">
-      <TitleBlock no="04" title="Start a project" />
-      <h2 id="start-h" data-reveal="lines">A photo of the room and a rough size <em>is enough to begin.</em></h2>
-      <div class="ctas">
-        <a class="btn" href={wa} rel="noopener" target="_blank">Message us on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn--outline" href="/contact">Use the enquiry form</a>
-      </div>
+  <section class="reel" data-horizontal aria-labelledby="reel-h">
+    <div class="reel__track" data-horizontal-track>
+      <header class="reel__head">
+        <TitleBlock no="04" title="Selected work" />
+        <h2 id="reel-h">Straight <em>from site.</em></h2>
+        <a class="btn btn--ghost" href="/work" data-magnetic>All {work.length} pieces <span class="arrow" aria-hidden="true">→</span></a>
+      </header>
+      {reel.map(({ w, full }, i) => (
+        <figure class:list={['reel__card', { 'reel__card--tall': i % 3 === 1 }]}>
+          <a class="reel__img" href={full} data-lightbox data-kind="photo" data-title={w.data.title} data-meta={sectors.find((s) => s.id === w.data.category)?.label}>
+            <Image src={w.data.image} alt={w.data.title} widths={[400, 640, 900]} sizes="(min-width: 1024px) 28vw, 75vw" data-drift />
+          </a>
+          <figcaption><span class="label label--gold">{String(i + 1).padStart(2, '0')}</span> {w.data.title}</figcaption>
+        </figure>
+      ))}
     </div>
+    <div class="reel__progress"><span data-horizontal-progress></span></div>
   </section>
   <Lightbox />
 </Base>
 
 <script>
-  // Hero video: plays silently when allowed. With reduced motion or data saver it stays on the poster.
-  const v = document.querySelector<HTMLVideoElement>('video[data-autoplay]');
+  // Hero films start when allowed: not with reduced motion or data saver (posters stay)
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (v && matchMedia('(prefers-reduced-motion: no-preference)').matches && !conn?.saveData) {
-    v.preload = 'auto';
-    v.play().catch(() => {});
+  const vids = [...document.querySelectorAll<HTMLVideoElement>('.hero video[data-src]')];
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches && !conn?.saveData) {
+    const phone = matchMedia('(max-width: 767px)').matches;
+    vids.forEach((v, i) => {
+      if (phone && i !== 1) return;
+      v.src = v.dataset.src!;
+      v.play().catch(() => {});
+    });
   }
 </script>
 
 <style>
-  .hero { padding-block: clamp(40px, 7vw, 96px) var(--section); background:
-    radial-gradient(120% 80% at 85% 10%, color-mix(in srgb, var(--blue-100) 90%, transparent), transparent 60%), var(--paper); }
-  .hero__grid { display: grid; gap: var(--s-8); align-items: center; }
-  @media (min-width: 1024px) { .hero__grid { grid-template-columns: 1.35fr 1fr; } }
-  .hero__text { display: grid; gap: var(--s-5); justify-items: start; }
-  .hero h1 { font-size: clamp(2.9rem, 7.4vw, 7.25rem); line-height: 0.96; letter-spacing: -0.045em; color: var(--blue-900); }
-  .hero h1 em, .sec-head h2 em, .start h2 em { color: var(--gold-700); }
-  .intro { font-size: var(--step-1); max-width: 36ch; }
-  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }
-  .hero__media { position: relative; display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); max-width: 460px; justify-self: center; width: 100%; }
-  .hero__frame { aspect-ratio: 9 / 16; overflow: hidden; background: var(--blue-900); box-shadow: 0 50px 90px -40px rgb(10 22 40 / 0.55); }
-  .hero__video { width: 100%; height: 100%; object-fit: cover; }
-  .hero__media :global(.hero__dim-v) { height: 100%; }
-  .hero__media figcaption { grid-column: 1 / -1; display: flex; gap: var(--s-3); align-items: baseline; }
+  /* Opening sequence */
+  .intro { display: none; }
+  :global(html.intro-on) .intro { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: var(--ink); overflow: hidden; }
+  .intro__card { grid-area: 1 / 1; width: min(36vw, 300px); aspect-ratio: 3 / 4; height: auto; object-fit: cover; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8); }
+  .intro__word { grid-area: 1 / 1; z-index: 2; display: flex; gap: 0.3em; overflow: hidden; font: 400 clamp(2.4rem, 9vw, 9rem) / 1 var(--font-display); letter-spacing: -0.05em; color: var(--bone); mix-blend-mode: difference; pointer-events: none; max-width: none; }
+  .intro__word span { display: block; }
 
-  .sec-head { display: grid; gap: var(--s-5); margin-bottom: var(--s-8); }
-  .sec-head h2 { font-size: var(--step-4); max-width: 18ch; color: var(--blue-900); }
-  .sec-head--row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5); }
-  .sec-head--row > div { display: grid; gap: var(--s-5); }
+  /* Hero */
+  .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; display: grid; align-items: end; }
+  .hero__media { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr; gap: 6px; }
+  @media (min-width: 768px) { .hero__media { grid-template-columns: 1fr 1.25fr 1fr; } }
+  .hero__film { position: relative; overflow: hidden; background: var(--ink-3); }
+  .hero__film video { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 767px) { .hero__film--0, .hero__film--2 { display: none; } }
+  .hero__shade { position: absolute; inset: 0; opacity: 0.55; background:
+    linear-gradient(180deg, rgb(12 11 9 / 0.55) 0%, rgb(12 11 9 / 0) 30%, rgb(12 11 9 / 0.35) 55%, rgb(12 11 9 / 0.96) 100%); }
+  .hero__text { position: relative; padding-bottom: clamp(32px, 6vh, 72px); display: grid; gap: var(--s-5); }
+  .hero__title { font-size: var(--step-display); line-height: 0.88; letter-spacing: -0.055em; max-width: 11ch; }
+  .hero__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line-strong); }
+  .hero__scroll { position: absolute; right: var(--margin); top: 50%; writing-mode: vertical-rl; color: var(--bone-2); }
+  @media (max-width: 767px) { .hero__scroll { display: none; } }
 
-  .sectors__grid { list-style: none; padding: 0; display: grid; gap: var(--s-7) var(--gutter); }
-  @media (min-width: 640px) { .sectors__grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .sectors__grid { grid-template-columns: repeat(3, 1fr); } .sectors__grid li:nth-child(3n + 2) { margin-top: var(--s-9); } }
-  .sector { display: grid; gap: var(--s-4); }
-  .sector__img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--blue-100); }
-  .sector__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-craft); }
-  .sector:hover .sector__img :global(img) { transform: scale(1.04); }
-  .sector__text { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--gold-500); }
-  .sector__name { font: 500 var(--step-2) / 1.1 var(--font-display); letter-spacing: -0.03em; color: var(--blue-900); }
-  .sector__text .caption { grid-column: 2; }
+  /* Marquee band */
+  .band { display: flex; overflow: hidden; padding-block: clamp(24px, 4vw, 48px); border-block: 1px solid var(--line); white-space: nowrap; }
+  .band__track { display: flex; flex: none; }
+  .band__item { display: inline-flex; align-items: center; font: 400 clamp(2.8rem, 8vw, 8rem) / 1 var(--font-display); letter-spacing: -0.05em; padding-right: 0.4em; }
+  .band__item:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--bone-2); }
+  .band__star { font-size: 0.35em; color: var(--gold); margin-left: 0.7em; -webkit-text-stroke: 0; }
 
-  .drawing__grid { display: grid; gap: var(--s-8); align-items: center; }
-  @media (min-width: 1024px) { .drawing__grid { grid-template-columns: 1fr 1fr; } }
-  .drawing__text { display: grid; gap: var(--s-5); justify-items: start; }
-  .drawing h2 { font-size: var(--step-4); max-width: 16ch; }
-  .drawing h2 em { color: var(--gold-200); }
-  .drawing p { color: color-mix(in srgb, var(--paper) 85%, transparent); font-size: var(--step-1); max-width: 40ch; }
-  .drawing__fig { color: var(--paper); max-width: 520px; justify-self: center; width: 100%; }
-  .drawing__fig svg { width: 100%; height: auto; }
-  .drawing__fig .caption { color: color-mix(in srgb, var(--paper) 70%, transparent); }
-  .dimtext { font: 500 11px var(--font-mono); letter-spacing: 0.08em; }
+  /* Statement */
+  .statement .wrap { display: grid; gap: var(--s-6); }
+  .statement__text { font: 400 var(--step-4) / 1.08 var(--font-display); letter-spacing: -0.035em; max-width: 24ch; }
 
-  .masonry { columns: 1; column-gap: var(--gutter); }
-  @media (min-width: 640px) { .masonry { columns: 2; } }
-  @media (min-width: 1024px) { .masonry { columns: 3; } }
+  /* Rooms */
+  .head { display: grid; gap: var(--s-5); margin-bottom: var(--s-9); }
+  .head h2 { max-width: 14ch; }
+  .rooms { overflow: hidden; }
+  .rooms__grid { list-style: none; padding: 0; display: grid; gap: var(--s-8) var(--gutter); grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 1024px) {
+    .rooms__grid { grid-template-columns: repeat(12, 1fr); }
+    .rooms__cell--0 { grid-column: 1 / span 5; }
+    .rooms__cell--1 { grid-column: 7 / span 4; margin-top: var(--s-10); }
+    .rooms__cell--2 { grid-column: 2 / span 4; }
+    .rooms__cell--3 { grid-column: 7 / span 6; margin-top: var(--s-8); }
+    .rooms__cell--4 { grid-column: 1 / span 4; }
+    .rooms__cell--5 { grid-column: 6 / span 3; margin-top: var(--s-10); }
+  }
+  .room { display: grid; gap: var(--s-4); }
+  .room__img { overflow: hidden; aspect-ratio: 4 / 5; background: var(--ink-3); }
+  .rooms__cell--3 .room__img { aspect-ratio: 4 / 3; }
+  .room__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-settle); }
+  .room:hover .room__img :global(img) { transform: scale(1.06); }
+  .room__text { display: grid; grid-template-columns: auto 1fr auto; gap: 2px var(--s-3); align-items: baseline; }
+  .room__name { font: 400 var(--step-2) / 1.05 var(--font-display); letter-spacing: -0.03em; }
+  .room__count { grid-column: 2; }
+  .room__arrow { grid-row: 1; grid-column: 3; color: var(--gold); transition: transform 0.5s var(--ease-settle); }
+  .room:hover .room__arrow { transform: translateX(6px); }
 
-  .start__inner { display: grid; gap: var(--s-5); justify-items: start; }
-  .start h2 { font-size: var(--step-4); max-width: 22ch; color: var(--blue-900); }
+  /* Sketch to space */
+  .sketch { padding-block: var(--section); overflow: hidden; }
+  .sketch__grid { display: grid; gap: var(--s-8); align-items: center; }
+  @media (min-width: 1025px) { .sketch { padding-block: 0; } .sketch__grid { grid-template-columns: 1fr 1fr; min-height: 100vh; padding-block: var(--s-9); } }
+  .sketch__text { display: grid; gap: var(--s-6); }
+  .sketch__steps { list-style: none; padding: 0; display: grid; gap: var(--s-5); }
+  .sketch__steps li { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .sketch__steps h3 { font-size: var(--step-2); margin-bottom: var(--s-2); }
+  .sketch__steps p { color: var(--bone-2); }
+  .sketch__stage { position: relative; width: 100%; max-width: 520px; justify-self: center; aspect-ratio: 420 / 470; color: var(--bone); }
+  .sketch__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sketch__photo { position: absolute; inset: 8.5% 9.5% 10.6% 9.5%; overflow: hidden; }
+  .sketch__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .sketch__note { position: absolute; left: 0; bottom: -2.2em; }
+  .dimtext { font: 500 11px var(--font-mono); letter-spacing: 0.1em; }
+
+  /* Sideways reel */
+  .reel { position: relative; padding-block: var(--s-9); overflow: hidden; }
+  .reel__track { display: flex; gap: clamp(20px, 3vw, 56px); align-items: center; padding-inline: var(--margin); width: max-content; }
+  @media (max-width: 1024px) { .reel__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s-5); } .reel__card { scroll-snap-align: start; } }
+  .reel__head { flex: none; width: min(80vw, 420px); display: grid; gap: var(--s-5); justify-items: start; }
+  .reel__card { flex: none; width: clamp(240px, 26vw, 420px); display: grid; gap: var(--s-3); }
+  .reel__card--tall { width: clamp(260px, 30vw, 480px); }
+  .reel__img { display: block; overflow: hidden; aspect-ratio: 3 / 4; background: var(--ink-3); }
+  .reel__card--tall .reel__img { aspect-ratio: 4 / 5; }
+  .reel__img :global(img) { width: 112%; max-width: none; height: 100%; object-fit: cover; margin-left: -6%; }
+  .reel figcaption { display: flex; gap: var(--s-3); align-items: baseline; color: var(--bone-2); font-size: var(--step--1); }
+  .reel__progress { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--s-6); height: 1px; background: var(--line); }
+  .reel__progress span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+  @media (max-width: 1024px) { .reel__progress { display: none; } }
 </style>
