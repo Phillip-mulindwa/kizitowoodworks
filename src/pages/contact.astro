@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import TitleBlock from '../components/ui/TitleBlock.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getSite, whatsappUrl } from '../lib/site';
+import { sectors } from '../lib/work';
+
+const site = await getSite();
+const options = [...sectors.map((s) => ({ id: s.id, label: s.label })), { id: 'repair', label: 'Repair or upholstery' }, { id: 'other', label: 'Something else' }];
+---
+<Base title="Contact" description="Start a project with Kizito Woodworks. Send us your idea on WhatsApp, call +256 772 490009 or email kizitowoodworks@gmail.com.">
+  <section class="contact drafting">
+    <div class="wrap contact__grid">
+      <div class="contact__intro">
+        <TitleBlock no="05" title="Contact" meta={site.country} />
+        <h1 data-reveal="lines">Bring us the idea. <em>We'll build the room.</em></h1>
+        <p class="lead">A photo of the room and a rough size are enough to start. Fill this in and it opens WhatsApp with your message ready to send. Attach your photos there.</p>
+
+        <ul class="direct" role="list">
+          <li>
+            <Icon name="message" />
+            <div><p class="label">WhatsApp</p><a class="link" href={whatsappUrl(site.whatsapp, ['Hello Kizito Woodworks, I would like to talk about a project.'])} rel="noopener" target="_blank">{site.phones[0].display}</a></div>
+          </li>
+          <li>
+            <Icon name="phone" />
+            <div><p class="label">Call</p>{site.phones.map((p) => <a class="link" href={`tel:${p.e164}`}>{p.display}</a>)}</div>
+          </li>
+          <li>
+            <Icon name="mail" />
+            <div><p class="label">Email</p><a class="link" href={`mailto:${site.email}`}>{site.email}</a></div>
+          </li>
+        </ul>
+      </div>
+
+      <form class="enquiry" id="enquiry" novalidate data-wa={site.whatsapp} data-email={site.email}>
+        <div class="field">
+          <label class="field__label" for="q-name">Your name</label>
+          <input class="input" id="q-name" name="name" autocomplete="name" required aria-describedby="q-name-err" />
+          <p class="field__error" id="q-name-err"><Icon name="close" size={16} /> Please tell us your name.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="q-about">What are you planning?</label>
+          <select class="select" id="q-about" name="about" required aria-describedby="q-about-err">
+            <option value="">Choose one</option>
+            {options.map((o) => <option value={o.id}>{o.label}</option>)}
+          </select>
+          <p class="field__error" id="q-about-err"><Icon name="close" size={16} /> Choose what you are planning.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="field__label" for="q-area">Area <span class="opt">(optional)</span></label>
+            <input class="input" id="q-area" name="area" autocomplete="address-level2" placeholder="For example, Ntinda" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="q-size">Rough size <span class="opt">(optional)</span></label>
+            <input class="input" id="q-size" name="size" placeholder="For example, 3 m wall" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="q-idea">Tell us the idea</label>
+          <textarea class="textarea" id="q-idea" name="idea" required aria-describedby="q-idea-hint q-idea-err"></textarea>
+          <p class="field__hint" id="q-idea-hint">Colours, finishes, a photo you like, when you need it.</p>
+          <p class="field__error" id="q-idea-err"><Icon name="close" size={16} /> A sentence or two about the idea, please.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" name="via" value="whatsapp"><Icon name="message" size={20} /> Send on WhatsApp</button>
+          <button class="btn btn--outline" type="submit" name="via" value="email"><Icon name="mail" size={20} /> Send by email</button>
+        </div>
+        <p class="form-status" role="status" aria-live="polite" id="q-status"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('enquiry') as HTMLFormElement | null;
+  const status = document.getElementById('q-status');
+  if (form && status) {
+    const about = form.elements.namedItem('about') as HTMLSelectElement;
+    const pre = new URL(location.href).searchParams.get('about');
+    if (pre && [...about.options].some((o) => o.value === pre)) about.value = pre;
+
+    const controls = [...form.querySelectorAll<HTMLInputElement>('[required]')];
+    const check = (el: HTMLInputElement) => {
+      const bad = !el.value.trim();
+      el.closest('.field')?.toggleAttribute('data-invalid', bad);
+      el.setAttribute('aria-invalid', String(bad));
+      return !bad;
+    };
+    // Errors show on submit and clear while typing (never on blur: that moves the buttons under the pointer)
+    controls.forEach((el) => ['input', 'change'].forEach((ev) => el.addEventListener(ev, () => { if (el.closest('[data-invalid]')) check(el); })));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const results = controls.map(check);
+      const firstBad = controls[results.indexOf(false)];
+      if (firstBad) {
+        const n = results.filter((r) => !r).length;
+        status.textContent = n === 1 ? '1 field needs attention.' : `${n} fields need attention.`;
+        firstBad.focus();
+        return;
+      }
+      const f = new FormData(form);
+      const v = (k: string) => String(f.get(k) ?? '').trim();
+      const lines = [
+        `Hello Kizito Woodworks, my name is ${v('name')}.`,
+        `I'm planning: ${about.selectedOptions[0].text}.`,
+        v('area') && `Area: ${v('area')}`,
+        v('size') && `Rough size: ${v('size')}`,
+        v('idea'),
+      ].filter(Boolean);
+      const via = (e.submitter as HTMLButtonElement | null)?.value;
+      const text = lines.join('\n\n');
+      if (via === 'email') {
+        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Project enquiry: ${about.selectedOptions[0].text}`)}&body=${encodeURIComponent(text)}`;
+        status.textContent = 'Your email app should open with the message ready.';
+      } else {
+        window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        status.textContent = 'WhatsApp should open with your message ready. Add your photos there and press send.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact { padding-block: clamp(48px, 8vw, 112px) var(--section); }
+  .contact__grid { display: grid; gap: var(--s-9); align-items: start; }
+  @media (min-width: 1024px) { .contact__grid { grid-template-columns: 5fr 6fr; } }
+  .contact__intro { display: grid; gap: var(--s-6); justify-items: start; }
+  h1 { font-size: var(--step-5); color: var(--blue-900); max-width: 14ch; }
+  h1 em { color: var(--gold-700); }
+  .lead { font-size: var(--step-1); max-width: 40ch; }
+  .direct { list-style: none; padding: 0; display: grid; gap: var(--s-5); width: 100%; }
+  .direct li { display: flex; gap: var(--s-4); align-items: flex-start; padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+  .direct :global(.icon) { color: var(--gold-700); flex: none; margin-top: 2px; }
+  .direct div { display: grid; gap: var(--s-1); }
+  .enquiry { display: grid; gap: var(--s-6); padding: clamp(var(--s-5), 4vw, var(--s-8)); background: var(--paper-pure); border: 1px solid var(--rule); box-shadow: 0 40px 80px -50px rgb(10 22 40 / 0.35); }
+  .row { display: grid; gap: var(--s-6) var(--gutter); }
+  @media (min-width: 640px) { .row { grid-template-columns: 1fr 1fr; } }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+</style>

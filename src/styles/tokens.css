@@ -1,27 +1,27 @@
 /*
  * Kizito Woodworks design tokens. Single source of truth, see docs/BRIEF.md section 7.
- * Contrast ratios are measured against --paper (#F7F3EC).
+ * Contrast ratios are calculated on /styleguide.
  */
 :root {
   /* Colour: blue leads (~60%), warm white breathes (~30%), gold and maroon share the rest */
-  --blue-900: #0c1a33; /* architectural ink: dark sections, footer (15.7:1) */
-  --blue-800: #14284b; /* architectural blue: headings, body, primary buttons (13.2:1) */
-  --blue-500: #2f5d9e; /* drafting line: drawings, links, focus rings (6.0:1) */
-  --blue-100: #e8eef7; /* blueprint tint: grid, washes */
-  --paper: #f7f3ec;    /* warm white: main background */
-  --paper-pure: #fbf9f4;
-  --gold-500: #b08d57; /* brushed gold: rules, tape, icons, LARGE display only (2.8:1) */
-  --gold-700: #8a6a3a; /* small gold text on paper (4.5:1) */
-  --gold-200: #d8c39a; /* gold text on blue-900 (10.1:1) */
-  --maroon-600: #7a3b3f; /* revision cloud, pressed and selected states (7.5:1) */
-  --grey-600: #5e636b; /* captions, metadata (5.5:1) */
+  --blue-900: #0a1628; /* midnight ink: dark sections, footer */
+  --blue-800: #13325f; /* sapphire: headings, body, primary buttons */
+  --blue-500: #2b62b5; /* drafting line: drawings, links, focus rings */
+  --blue-100: #e6edf8; /* blueprint tint: grid, washes */
+  --paper: #f6f0e6;    /* warm linen: main background */
+  --paper-pure: #fcf9f3; /* cards, form fields */
+  --gold-500: #c39a57; /* brushed brass: rules, tape, icons, LARGE display only */
+  --gold-700: #85632e; /* deep brass: small gold text on paper */
+  --gold-200: #e3cb98; /* light brass: gold text on midnight */
+  --maroon-600: #7c2f3b; /* wine: revision cloud, pressed and selected states */
+  --grey-600: #59606e; /* captions, metadata */
 
   --rule: color-mix(in srgb, var(--blue-800) 15%, transparent);
   --focus: var(--blue-500);
 
   /* Type */
-  --font-display: 'Zodiak', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-body: 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Aeonik', 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Berkelium Sans', 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Fluid scale: ratio 1.25 on mobile rising to 1.333 on desktop */

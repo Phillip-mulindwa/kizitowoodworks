@@ -24,9 +24,12 @@ export async function getApprovedClients(min = 5) {
  * so the site never links to an unfinished page.
  */
 export const nav = [
-  { n: '01', label: 'Work', href: '/projects', ready: false },
-  { n: '02', label: 'Services', href: '/services', ready: false },
+  { n: '01', label: 'Work', href: '/work', ready: true },
+  { n: '02', label: 'Services', href: '/services', ready: true },
   { n: '03', label: 'Materials', href: '/materials', ready: false },
   { n: '04', label: 'Studio', href: '/about', ready: false },
-  { n: '05', label: 'Start a project', href: '/contact', ready: false },
+  { n: '05', label: 'Contact', href: '/contact', ready: true },
 ] as const;
+
+/** Is this nav item the current page (or a parent of it)? */
+export const isCurrent = (href: string, path: string) => path === href || path.startsWith(href + '/');

@@ -1,56 +1,92 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TitleBlock from '../components/ui/TitleBlock.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Dimension from '../components/ui/Dimension.astro';
 import { getSite, whatsappUrl } from '../lib/site';
-import closet from '../assets/projects/closet.jpg';
-import tvWall from '../assets/projects/tv-wall.jpg';
-import reception from '../assets/projects/reception.jpg';
+import { getWork, sectors, countBy, countLabel } from '../lib/work';
 
 const site = await getSite();
 const primary = site.phones[0];
-const wa = whatsappUrl(site.whatsapp, [
-  'Hello Kizito Woodworks, I would like to talk about a project.',
-  'Room or item:',
-  'Rough size:',
-]);
+const wa = whatsappUrl(site.whatsapp, ['Hello Kizito Woodworks, I would like to talk about a project.']);
+const work = await getWork();
 
-// Real photos of finished work. Captions describe only what the photo shows.
-const work = [
-  { img: closet, no: 'A-01', title: 'Walk-in closet', note: 'Open shelving, hanging rails and drawers' },
-  { img: tvWall, no: 'A-02', title: 'TV wall', note: 'Fluted panels with concealed LED lighting' },
-  { img: reception, no: 'A-03', title: 'Reception counter', note: 'Slatted front panel' },
-];
+const hero = work.find((w) => w.id === 'v16-wardrobes')!;
+const heroPoster = await getImage({ src: hero.data.image, width: 720 });
 
-// From the business's own flyer (docs/BRIEF.md, section 13)
-const services = [
-  { no: '01', title: 'Furniture', text: 'Wardrobes, closets, TV walls, tables and storage, made to the size of your room.' },
-  { no: '02', title: 'Kitchens and bathrooms', text: 'Cabinets and fittings, contracted and installed from the drawing to the last handle.' },
-  { no: '03', title: 'Joinery and interiors', text: 'Reception desks, panelling and fit-out for homes, offices and shops.' },
-  { no: '04', title: 'Repair and upholstery', text: 'Furniture repaired, refinished and reupholstered.' },
-];
+// One cover per sector: the first featured finished photo, else the first finished photo
+const covers = sectors
+  .map((s) => {
+    const items = work.filter((w) => w.data.category === s.id);
+    const cover = items.find((w) => w.data.kind === 'photo' && w.data.featured && w.data.stage === 'finished')
+      ?? items.find((w) => w.data.kind === 'photo' && w.data.stage === 'finished')
+      ?? items[0];
+    return cover ? { ...s, cover, count: countBy(work, s.id) } : null;
+  })
+  .filter((x) => x !== null);
+
+const coverIds = new Set(covers.map((c) => c.cover.id));
+const selected = work.filter((w) => w.data.featured && w.id !== hero.id && !coverIds.has(w.id)).slice(0, 9);
 ---
-<Base
-  title="Home"
-  description="Kizito Woodworks makes bespoke furniture, kitchens, joinery and interiors in Uganda. Bring us the idea, and we will draw it, build it and fit it."
->
-  <section class="hero drafting">
+<Base title="Home" description="Kizito Woodworks makes kitchens, wardrobes, closets, TV walls, reception counters, furniture and doors in Uganda. Bring us the idea and we will build the room.">
+  <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <TitleBlock no="01" title="Bespoke furniture and interiors" meta={site.country} />
+        <TitleBlock no="00" title="Bespoke joinery and interiors" meta={site.country} />
         <h1 data-reveal="lines">Bring us the idea. <em>We'll build the room.</em></h1>
-        <p class="intro" data-reveal="fade">
-          Wardrobes, kitchens, TV walls, reception counters and the joinery around them,
-          drawn to your space and made in our workshop.
-        </p>
+        <p class="intro" data-reveal="fade">Kitchens, wardrobes, closets, TV walls and reception counters, made in our workshop and fitted on site.</p>
         <div class="ctas" data-reveal="fade">
-          <a class="btn" href={wa} rel="noopener" target="_blank">Send us your idea on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn--outline" href={`tel:${primary.e164}`}>Call {primary.display}</a>
         </div>
       </div>
+      <figure class="hero__media">
+        <div class="hero__frame" data-reveal="image">
+          <video class="hero__video" muted loop playsinline preload="none" poster={heroPoster.src} data-autoplay src={hero.data.video} aria-label={hero.data.title}></video>
+        </div>
+        <Dimension class="hero__dim-v" value="Floor to ceiling" orientation="vertical" />
+        <figcaption class="caption"><span class="label">On site</span> {hero.data.title}</figcaption>
+      </figure>
+    </div>
+  </section>
 
-      <figure class="hero__drawing">
-        <svg data-draw viewBox="0 0 420 470" role="img" aria-labelledby="elev-title">
+  <section class="section sectors" aria-labelledby="sectors-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <TitleBlock no="01" title="What we make" meta={`${work.length} pieces of work`} />
+        <h2 id="sectors-h" data-reveal="lines">Every room, <em>made to measure.</em></h2>
+      </header>
+      <ul class="sectors__grid" role="list">
+        {covers.map((s, i) => (
+          <li>
+            <a class="sector" href={`/work?c=${s.id}`}>
+              <div class="sector__img" data-reveal="image">
+                <Image src={s.cover.data.image} alt="" widths={[360, 540, 800]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+              </div>
+              <div class="sector__text">
+                <span class="label">0{i + 1}</span>
+                <span class="sector__name">{s.label}</span>
+                <span class="caption">{countLabel(s.count)}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-dark drawing" aria-labelledby="drawing-h">
+    <div class="wrap drawing__grid">
+      <div class="drawing__text">
+        <TitleBlock no="02" title="How it starts" />
+        <h2 id="drawing-h" data-reveal="lines">Every piece starts <em>as a drawing.</em></h2>
+        <p>Send a photo of the room and a rough size. We draw it to fit, agree the finishes with you, build it in the workshop and fit it on site.</p>
+        <a class="btn" href="/services">See our services <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <figure class="drawing__fig">
+        <svg data-draw="scrub" viewBox="0 0 420 470" role="img" aria-labelledby="elev-title">
           <title id="elev-title">Line drawing of a three-door wardrobe, front elevation</title>
           <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
             <path data-line data-line-order="0" d="M40 40H380V420H40Z" />
@@ -60,61 +96,33 @@ const services = [
             <path data-line data-line-order="4" d="M58 60H135V380H58ZM171 60H248V380H171Z" />
             <path data-line data-line-order="5" stroke-width="2.5" d="M143 200V240M163 200V240M350 105V95M350 205V195M350 315V305" />
           </g>
-          <g class="dims" fill="none" stroke="var(--gold-700)" stroke-width="1">
+          <g fill="none" stroke="var(--gold-200)" stroke-width="1">
             <path data-dim d="M40 20H380M40 14V26M380 14V26M36 24L44 16M376 24L384 16" />
             <path data-dim d="M400 40V420M394 40H406M394 420H406M396 44L404 36M396 424L404 416" />
           </g>
-          <g class="dimtext" fill="var(--gold-700)">
-            <text data-dim x="210" y="14" text-anchor="middle">W 2400</text>
-            <text data-dim x="414" y="230" text-anchor="middle" transform="rotate(90 414 230)">H 2700</text>
-            <text data-dim x="40" y="450">KW · ELEVATION A · 1:25</text>
+          <g class="dimtext" fill="var(--gold-200)">
+            <text data-dim x="210" y="12" text-anchor="middle">WIDTH TO SUIT</text>
+            <text data-dim x="414" y="230" text-anchor="middle" transform="rotate(90 414 230)">HEIGHT TO SUIT</text>
+            <text data-dim x="40" y="450">KW · ELEVATION A</text>
           </g>
         </svg>
-        <figcaption class="caption">Every piece starts as a drawing like this one, sized to the room. Illustration.</figcaption>
+        <figcaption class="caption">Illustration</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="section work" aria-labelledby="work-h">
+  <section class="section selected" aria-labelledby="selected-h">
     <div class="wrap">
-      <header class="sec-head">
-        <TitleBlock no="02" title="Recent work" />
-        <h2 id="work-h" data-reveal="lines">Made in our workshop, <em>fitted in yours.</em></h2>
+      <header class="sec-head sec-head--row">
+        <div>
+          <TitleBlock no="03" title="Selected work" />
+          <h2 id="selected-h" data-reveal="lines">Recent pieces, <em>straight from site.</em></h2>
+        </div>
+        <a class="btn btn--outline" href="/work">See all {work.length} <span class="arrow" aria-hidden="true">→</span></a>
       </header>
-      <ul class="work__list" role="list">
-        {work.map((w, i) => (
-          <li class={`work__item work__item--${i + 1}`}>
-            <figure>
-              <div class="work__img" data-reveal="image">
-                <Image src={w.img} alt={`${w.title}: ${w.note.toLowerCase()}`} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 33vw, (min-width: 700px) 50vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
-              </div>
-              <figcaption>
-                <span class="label">{w.no}</span>
-                <span class="work__title">{w.title}</span>
-                <span class="caption">{w.note}</span>
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section on-dark services" aria-labelledby="svc-h">
-    <div class="wrap">
-      <header class="sec-head">
-        <TitleBlock no="03" title="What we make" />
-        <h2 id="svc-h" data-reveal="lines">One workshop, <em>from sketch to fitting.</em></h2>
-      </header>
-      <ol class="svc" role="list">
-        {services.map((s) => (
-          <li data-reveal="fade">
-            <span class="label">{s.no}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </li>
-        ))}
-      </ol>
+      <div class="masonry">
+        {selected.map((item) => <WorkCard item={item} />)}
+      </div>
     </div>
   </section>
 
@@ -124,48 +132,70 @@ const services = [
       <h2 id="start-h" data-reveal="lines">A photo of the room and a rough size <em>is enough to begin.</em></h2>
       <div class="ctas">
         <a class="btn" href={wa} rel="noopener" target="_blank">Message us on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn--outline" href={`mailto:${site.email}`}>Email {site.email}</a>
+        <a class="btn btn--outline" href="/contact">Use the enquiry form</a>
       </div>
     </div>
   </section>
+  <Lightbox />
 </Base>
 
-<style>
-  .hero { padding-block: clamp(48px, 9vw, 128px) var(--section); border-bottom: 1px solid var(--blue-100); }
-  .hero__grid { display: grid; gap: var(--s-8); align-items: center; }
-  @media (min-width: 1024px) { .hero__grid { grid-template-columns: 1.25fr 1fr; } }
-  .hero h1 { font-size: clamp(2.75rem, 7.2vw, 7rem); margin-block: var(--s-5); color: var(--blue-900); }
-  .hero h1 em, h2 em { color: var(--gold-700); }
-  .intro { font-size: var(--step-1); max-width: 34ch; color: var(--blue-800); }
-  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
-  .hero__drawing { color: var(--blue-800); background: color-mix(in srgb, var(--paper-pure) 80%, transparent); padding: var(--s-5); border: 1px solid var(--blue-100); }
-  .hero__drawing svg { width: 100%; height: auto; display: block; }
-  .dimtext { font: 500 11px var(--font-mono); letter-spacing: 0.06em; }
-  .hero__drawing figcaption { margin-top: var(--s-3); }
-
-  .sec-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-8); max-width: 40rem; }
-  .sec-head h2 { font-size: var(--step-4); }
-  .on-dark h2 em { color: var(--gold-200); }
-
-  .work__list { list-style: none; padding: 0; display: grid; gap: var(--s-7) var(--gutter); }
-  @media (min-width: 700px) { .work__list { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) {
-    .work__list { grid-template-columns: repeat(3, 1fr); align-items: start; }
-    .work__item--2 { margin-top: var(--s-9); }
+<script>
+  // Hero video: plays silently when allowed. With reduced motion or data saver it stays on the poster.
+  const v = document.querySelector<HTMLVideoElement>('video[data-autoplay]');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (v && matchMedia('(prefers-reduced-motion: no-preference)').matches && !conn?.saveData) {
+    v.preload = 'auto';
+    v.play().catch(() => {});
   }
-  .work__img { overflow: hidden; aspect-ratio: 3 / 4; background: var(--blue-100); }
-  .work__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-craft); }
-  .work__item:hover .work__img :global(img) { transform: scale(1.03); }
-  .work figcaption { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s-3); margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--gold-500); }
-  .work__title { font: 400 var(--step-2) / 1.1 var(--font-display); }
-  .work figcaption .caption { grid-column: 2; }
+</script>
 
-  .svc { list-style: none; padding: 0; display: grid; gap: 0 var(--gutter); }
-  @media (min-width: 700px) { .svc { grid-template-columns: repeat(2, 1fr); } }
-  .svc li { padding-block: var(--s-6); border-top: 1px solid color-mix(in srgb, var(--gold-200) 35%, transparent); display: grid; gap: var(--s-3); }
-  .svc h3 { font-size: var(--step-3); }
-  .svc p { max-width: 40ch; color: color-mix(in srgb, var(--paper) 82%, transparent); }
+<style>
+  .hero { padding-block: clamp(40px, 7vw, 96px) var(--section); background:
+    radial-gradient(120% 80% at 85% 10%, color-mix(in srgb, var(--blue-100) 90%, transparent), transparent 60%), var(--paper); }
+  .hero__grid { display: grid; gap: var(--s-8); align-items: center; }
+  @media (min-width: 1024px) { .hero__grid { grid-template-columns: 1.35fr 1fr; } }
+  .hero__text { display: grid; gap: var(--s-5); justify-items: start; }
+  .hero h1 { font-size: clamp(2.9rem, 7.4vw, 7.25rem); line-height: 0.96; letter-spacing: -0.045em; color: var(--blue-900); }
+  .hero h1 em, .sec-head h2 em, .start h2 em { color: var(--gold-700); }
+  .intro { font-size: var(--step-1); max-width: 36ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }
+  .hero__media { position: relative; display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); max-width: 460px; justify-self: center; width: 100%; }
+  .hero__frame { aspect-ratio: 9 / 16; overflow: hidden; background: var(--blue-900); box-shadow: 0 50px 90px -40px rgb(10 22 40 / 0.55); }
+  .hero__video { width: 100%; height: 100%; object-fit: cover; }
+  .hero__media :global(.hero__dim-v) { height: 100%; }
+  .hero__media figcaption { grid-column: 1 / -1; display: flex; gap: var(--s-3); align-items: baseline; }
 
-  .start__inner { display: grid; gap: var(--s-4); justify-items: start; }
+  .sec-head { display: grid; gap: var(--s-5); margin-bottom: var(--s-8); }
+  .sec-head h2 { font-size: var(--step-4); max-width: 18ch; color: var(--blue-900); }
+  .sec-head--row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5); }
+  .sec-head--row > div { display: grid; gap: var(--s-5); }
+
+  .sectors__grid { list-style: none; padding: 0; display: grid; gap: var(--s-7) var(--gutter); }
+  @media (min-width: 640px) { .sectors__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .sectors__grid { grid-template-columns: repeat(3, 1fr); } .sectors__grid li:nth-child(3n + 2) { margin-top: var(--s-9); } }
+  .sector { display: grid; gap: var(--s-4); }
+  .sector__img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--blue-100); }
+  .sector__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-craft); }
+  .sector:hover .sector__img :global(img) { transform: scale(1.04); }
+  .sector__text { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--gold-500); }
+  .sector__name { font: 500 var(--step-2) / 1.1 var(--font-display); letter-spacing: -0.03em; color: var(--blue-900); }
+  .sector__text .caption { grid-column: 2; }
+
+  .drawing__grid { display: grid; gap: var(--s-8); align-items: center; }
+  @media (min-width: 1024px) { .drawing__grid { grid-template-columns: 1fr 1fr; } }
+  .drawing__text { display: grid; gap: var(--s-5); justify-items: start; }
+  .drawing h2 { font-size: var(--step-4); max-width: 16ch; }
+  .drawing h2 em { color: var(--gold-200); }
+  .drawing p { color: color-mix(in srgb, var(--paper) 85%, transparent); font-size: var(--step-1); max-width: 40ch; }
+  .drawing__fig { color: var(--paper); max-width: 520px; justify-self: center; width: 100%; }
+  .drawing__fig svg { width: 100%; height: auto; }
+  .drawing__fig .caption { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .dimtext { font: 500 11px var(--font-mono); letter-spacing: 0.08em; }
+
+  .masonry { columns: 1; column-gap: var(--gutter); }
+  @media (min-width: 640px) { .masonry { columns: 2; } }
+  @media (min-width: 1024px) { .masonry { columns: 3; } }
+
+  .start__inner { display: grid; gap: var(--s-5); justify-items: start; }
   .start h2 { font-size: var(--step-4); max-width: 22ch; color: var(--blue-900); }
 </style>

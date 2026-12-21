@@ -31,7 +31,7 @@ Six clients are listed in src/content/clients.json, all with `permissionConfirme
 
 **AA contrast is checked on rendered pages, not just on paper.** A Playwright script measures every visible piece of text against its actual background (including colours mixed with transparency). The home page and styleguide pass at 375 and 1440 px. The script was proven by planting a failing text, which it caught at 2.79:1.
 
-**One pairing is banned:** deep gold small text (`--gold-700`) on the blueprint tint (`--blue-100`) is 4.28:1, below AA. Brushed gold (`--gold-500`) is for rules, icons and type of 24 px and up only.
+**Superseded by the new palette below.** The old deep gold failed on the blueprint tint (4.28:1); the new deep brass passes (4.67:1). Brushed gold (`--gold-500`) is for rules, icons and type of 24 px and up only.
 
 **Form fields have 5.5:1 borders** (`--grey-600`), to meet the 3:1 rule for field edges. Errors use maroon plus an icon and text, never colour alone.
 
@@ -44,3 +44,17 @@ Six clients are listed in src/content/clients.json, all with `permissionConfirme
 **Title blocks replace the plain "Sheet 01" labels** on the home page (`DWG 01 / … / meta`). The meta field is only used for real information.
 
 **Still to do in phase 3:** respect `saveData` in the motion modules (currently only reduced motion is handled).
+
+## Site build (owner asked to build the full site now)
+
+**Fonts: Aeonik for headings, Berkelium Sans for body.** Both are paid (CoType; UICreative via MyFonts), so they are never in git. Put the licensed web files in `public/fonts/` (`aeonik-400.woff2`, `aeonik-500.woff2`, `aeonik-400i.woff2`, `berkelium-sans-400.woff2`, `berkelium-sans-500.woff2`, `berkelium-sans-400i.woff2`) and the next build switches them on. Until then General Sans stands in. Zodiak is no longer used. The logo wordmark is outlined, so it is unaffected.
+
+**New palette:** midnight `#0A1628`, sapphire `#13325F`, drafting blue `#2B62B5`, warm linen `#F6F0E6`, brushed brass `#C39A57`, deep brass `#85632E`, light brass `#E3CB98`, wine `#7C2F3B`. All text pairings pass AA (checked on every page).
+
+**All the workshop's photos and videos are on the site, each under the sector it shows:** 43 photos and 20 videos across kitchens, wardrobes and closets, TV walls, offices and reception, furniture and doors (src/content/gallery.json). Pieces photographed during fitting are labelled "During fitting", not hidden. Captions describe what is visible only: no client names, places or years.
+- Left out: the flyer image (it isn't a piece of work).
+- Trimmed: one video ended in a 40-second pan of a pool and lake view, which isn't Kizito's work; it now stops after the bar counter.
+- Two videos show workers on site (door spraying, a wardrobe install). They stay in because the owner asked for all the work to be used. Take them out of gallery.json if anyone shown objects.
+- Videos are re-encoded to H.264 without sound, load only when played, and preview silently on hover (mouse only, off with reduced motion or data saver).
+
+**Pages:** Home, Work (filter by sector, shareable `?c=` links, full-screen viewer), Services (each trade shown with its own work), Contact (the form writes a WhatsApp message or an email; no server needed). Materials and Studio stay hidden until there is real content for them.

@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import TitleBlock from '../components/ui/TitleBlock.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { getWork, sectors, countBy, countLabel } from '../lib/work';
+
+const work = await getWork();
+const used = sectors.filter((s) => countBy(work, s.id).total > 0);
+const all = { photos: work.filter((w) => w.data.kind === 'photo').length, videos: work.filter((w) => w.data.kind === 'video').length };
+---
+<Base title="Work" description="Kitchens, wardrobes, closets, TV walls, reception counters, furniture and doors made and fitted by Kizito Woodworks in Uganda. Photos and videos from the workshop.">
+  <header class="page-head drafting">
+    <div class="wrap">
+      <TitleBlock no="01" title="Work" meta={countLabel(all)} />
+      <h1 data-reveal="lines">Made in our workshop. <em>Fitted in homes and offices.</em></h1>
+      <p class="intro">Photos and videos of the pieces we have made, straight from site. Choose a room to filter.</p>
+    </div>
+  </header>
+
+  <section class="section work-sec" aria-label="All work">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter work">
+        <div class="chips">
+          <label class="chip"><input type="radio" name="cat" value="all" checked /><span>All <span class="n">{work.length}</span></span></label>
+          {used.map((s) => (
+            <label class="chip"><input type="radio" name="cat" value={s.id} /><span>{s.label} <span class="n">{countBy(work, s.id).total}</span></span></label>
+          ))}
+        </div>
+        <label class="choice stage-toggle"><input type="checkbox" name="progress" checked /> Show work during fitting</label>
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="work-status"></p>
+
+      <div class="masonry" id="work-grid">
+        {work.map((item, i) => (
+          <div class="masonry__item" data-cat={item.data.category} data-stage={item.data.stage}>
+            <WorkCard item={item} eager={i < 3} reveal={i < 9} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark cta">
+    <div class="wrap cta__inner">
+      <h2>Like something here? <em>Send us the photo.</em></h2>
+      <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <Lightbox />
+</Base>
+
+<script>
+  const grid = document.getElementById('work-grid');
+  const status = document.getElementById('work-status');
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="cat"]')];
+  const progress = document.querySelector<HTMLInputElement>('input[name="progress"]');
+  if (grid && progress) {
+    const items = [...grid.querySelectorAll<HTMLElement>('.masonry__item')];
+    const apply = (push = true) => {
+      const cat = radios.find((r) => r.checked)?.value ?? 'all';
+      let n = 0;
+      items.forEach((el) => {
+        const show = (cat === 'all' || el.dataset.cat === cat) && (progress.checked || el.dataset.stage === 'finished');
+        el.hidden = !show;
+        if (show) n++;
+      });
+      if (status) status.textContent = `Showing ${n} items`;
+      if (push) {
+        const u = new URL(location.href);
+        cat === 'all' ? u.searchParams.delete('c') : u.searchParams.set('c', cat);
+        history.replaceState(null, '', u);
+      }
+      // Revealed cards that were hidden may have missed their trigger: show them
+      grid.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => { el.style.clipPath = 'none'; });
+      (window as unknown as { ScrollTrigger?: { refresh(): void } }).ScrollTrigger?.refresh();
+    };
+    const fromUrl = new URL(location.href).searchParams.get('c');
+    const match = radios.find((r) => r.value === fromUrl);
+    if (match) { match.checked = true; apply(false); }
+    radios.forEach((r) => r.addEventListener('change', () => apply()));
+    progress.addEventListener('change', () => apply());
+  }
+</script>
+
+<style>
+  .page-head { padding-block: clamp(48px, 8vw, 112px) var(--s-8); border-bottom: 1px solid var(--rule); }
+  .page-head .wrap { display: grid; gap: var(--s-5); }
+  .page-head h1 { font-size: var(--step-5); max-width: 18ch; color: var(--blue-900); }
+  .page-head h1 em { color: var(--gold-700); }
+  .intro { font-size: var(--step-1); max-width: 44ch; }
+
+  .work-sec { padding-top: var(--s-7); }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-7); }
+  .chip .n { margin-left: 4px; font-family: var(--font-mono); font-size: 0.85em; }
+  .stage-toggle { font-size: var(--step--1); min-height: 40px; }
+  .masonry { columns: 1; column-gap: var(--gutter); }
+  @media (min-width: 640px) { .masonry { columns: 2; } }
+  @media (min-width: 1024px) { .masonry { columns: 3; } }
+  .masonry__item[hidden] { display: none; }
+
+  .cta__inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-6); }
+  .cta h2 { font-size: var(--step-4); max-width: 20ch; }
+  .cta h2 em { color: var(--gold-200); }
+</style>

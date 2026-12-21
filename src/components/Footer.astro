@@ -1,5 +1,5 @@
 ---
-import { getSite, whatsappUrl } from '../lib/site';
+import { getSite, whatsappUrl, nav } from '../lib/site';
 const site = await getSite();
 const year = new Date().getFullYear();
 ---
@@ -10,6 +10,10 @@ const year = new Date().getFullYear();
       <p class="lead">Bring us the idea. <em>We'll build the room.</em></p>
     </div>
     <div class="cols">
+      <div>
+        <p class="label">Pages</p>
+        <ul>{nav.filter((l) => l.ready).map((l) => <li><a class="link" href={l.href}>{l.label}</a></li>)}</ul>
+      </div>
       <div>
         <p class="label">Call</p>
         <ul>{site.phones.map((p) => <li><a class="link" href={`tel:${p.e164}`}>{p.display}</a></li>)}</ul>
@@ -37,7 +41,7 @@ const year = new Date().getFullYear();
   .top img { width: clamp(200px, 26vw, 263px); }
   .lead { font: 400 var(--step-3) / 1.1 var(--font-display); max-width: 20ch; }
   .lead em { color: var(--gold-200); }
-  .cols { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); padding-block: var(--s-7); }
+  .cols { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); padding-block: var(--s-7); }
   .cols ul { list-style: none; padding: 0; display: grid; gap: var(--s-2); margin-top: var(--s-3); }
   .cols .label + p { margin-top: var(--s-3); }
   .legal { color: color-mix(in srgb, var(--paper) 60%, transparent); }

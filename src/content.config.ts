@@ -103,4 +103,24 @@ const inspiration = defineCollection({
     }),
 });
 
-export const collections = { settings, services, projects, materials, clients, inspiration };
+/**
+ * Work photos: the workshop's own photos of finished (or in-progress) pieces.
+ * Captions describe only what the photo shows. No client names, places or years,
+ * because those need the client's consent (see projects).
+ */
+const gallery = defineCollection({
+  loader: file('src/content/gallery.json'),
+  schema: ({ image }) =>
+    z.object({
+      kind: z.enum(['photo', 'video']),
+      image: image(), // the photo, or the video's poster frame
+      video: z.string().optional(), // public path, for kind: video
+      duration: z.number().optional(), // seconds
+      category: z.enum(['kitchens', 'wardrobes', 'tv-walls', 'offices', 'furniture', 'doors']),
+      stage: z.enum(['finished', 'in-progress']),
+      title: z.string(),
+      featured: z.boolean().default(false),
+    }),
+});
+
+export const collections = { settings, services, projects, materials, clients, inspiration, gallery };

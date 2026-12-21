@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import TitleBlock from '../components/ui/TitleBlock.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getWork, countBy, countLabel, type SectorId } from '../lib/work';
+
+const work = await getWork();
+
+// Services from the business's own flyer, each shown with its own photos and videos
+const services: { id: SectorId; title: string; text: string; includes: string[] }[] = [
+  { id: 'kitchens', title: 'Kitchens and bathrooms', text: 'Wall units, base units, islands and tall units, made to the size of your room and fitted on site. We take on bathrooms too.', includes: ['Wall and base units', 'Islands', 'Tall and appliance units', 'Bathroom fittings'] },
+  { id: 'wardrobes', title: 'Wardrobes and closets', text: 'Floor-to-ceiling wardrobes, walk-in closets and storage cupboards, with the hanging space, shelves and drawers planned around what you own.', includes: ['Built-in wardrobes', 'Walk-in closets', 'Drawers and shelving', 'Storage cupboards'] },
+  { id: 'tv-walls', title: 'TV walls', text: 'Feature walls with panelling, low cabinets and concealed lighting, built around the screen and the cables.', includes: ['Fluted and marble-effect panels', 'Low and floating units', 'Concealed LED lighting'] },
+  { id: 'offices', title: 'Offices and reception', text: 'Reception counters, conference tables and meeting tables for offices, shops and hotels.', includes: ['Reception counters', 'Conference and boardroom tables', 'Meeting tables'] },
+  { id: 'furniture', title: 'Furniture', text: 'Drawer units, cabinets and counters made to measure, and furniture repaired, refinished and reupholstered.', includes: ['Made-to-measure pieces', 'Repair and refinishing', 'Upholstery'] },
+  { id: 'doors', title: 'Doors', text: 'Panel doors made and finished in our workshop yard.', includes: ['Panel doors', 'Finishing and spraying'] },
+];
+---
+<Base title="Services" description="Kitchens and bathrooms, wardrobes and closets, TV walls, office and reception joinery, furniture, repair, upholstery and doors, by Kizito Woodworks in Uganda.">
+  <header class="page-head drafting">
+    <div class="wrap">
+      <TitleBlock no="02" title="Services" meta={`${services.length} trades`} />
+      <h1 data-reveal="lines">One workshop, <em>from the drawing to the last handle.</em></h1>
+      <nav class="jump" aria-label="Services on this page">
+        <ul role="list">
+          {services.map((s, i) => <li><a class="link" href={`#${s.id}`}><span class="label">{String(i + 1).padStart(2, '0')}</span> {s.title}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  {services.map((s, i) => {
+    const items = work.filter((w) => w.data.category === s.id);
+    const show = items.slice(0, 4);
+    const c = countBy(work, s.id);
+    return (
+      <section id={s.id} class:list={['section', 'svc', { 'svc--alt': i % 2 === 1 }]} aria-labelledby={`${s.id}-h`}>
+        <div class="wrap svc__grid">
+          <div class="svc__text">
+            <TitleBlock no={`02.${i + 1}`} title={s.title} meta={c.total ? countLabel(c) : undefined} />
+            <h2 id={`${s.id}-h`} data-reveal="lines">{s.title}</h2>
+            <p class="svc__lead">{s.text}</p>
+            <ul class="svc__list" role="list">
+              {s.includes.map((x) => <li><Icon name="check" size={18} /> {x}</li>)}
+            </ul>
+            <div class="svc__ctas">
+              <a class="btn" href={`/contact?about=${s.id}`}>Ask about {s.title.toLowerCase()} <span class="arrow" aria-hidden="true">→</span></a>
+              {c.total > show.length && <a class="link" href={`/work?c=${s.id}`}>See all {c.total}</a>}
+            </div>
+          </div>
+          <div class:list={['svc__media', `svc__media--${show.length}`]}>
+            {show.map((item, k) => <WorkCard item={item} showSector={false} sizes="(min-width: 1024px) 28vw, 50vw" eager={i === 0 && k < 2} />)}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section on-dark cta">
+    <div class="wrap cta__inner">
+      <h2>Not sure which one? <em>Send us a photo of the room.</em></h2>
+      <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <Lightbox />
+</Base>
+
+<style>
+  .page-head { padding-block: clamp(48px, 8vw, 112px) var(--s-8); border-bottom: 1px solid var(--rule); }
+  .page-head .wrap { display: grid; gap: var(--s-6); }
+  .page-head h1 { font-size: var(--step-5); max-width: 18ch; color: var(--blue-900); }
+  .page-head h1 em { color: var(--gold-700); }
+  .jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+  .jump .label { color: var(--gold-700); }
+
+  .svc { scroll-margin-top: 90px; border-bottom: 1px solid var(--rule); }
+  .svc--alt { background: var(--paper-pure); }
+  .svc__grid { display: grid; gap: var(--s-8); align-items: start; }
+  @media (min-width: 1024px) {
+    .svc__grid { grid-template-columns: 5fr 7fr; }
+    .svc--alt .svc__text { order: 2; }
+    .svc__text { position: sticky; top: 120px; }
+  }
+  .svc__text { display: grid; gap: var(--s-5); justify-items: start; }
+  .svc h2 { font-size: var(--step-4); color: var(--blue-900); }
+  .svc__lead { font-size: var(--step-1); }
+  .svc__list { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
+  .svc__list li { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--rule); min-width: 260px; }
+  .svc__list :global(.icon) { color: var(--gold-700); flex: none; }
+  .svc__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-2); }
+  .svc__media { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: start; }
+  /* Stagger the right-hand column, like prints pinned to a board */
+  .svc__media > :global(.wc:nth-child(even)) { transform: translateY(var(--s-8)); }
+  .svc__media:not(.svc__media--1) { padding-bottom: var(--s-8); }
+  .svc__media--1 { grid-template-columns: minmax(0, 420px); }
+
+  .cta__inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-6); }
+  .cta h2 { font-size: var(--step-4); max-width: 22ch; }
+  .cta h2 em { color: var(--gold-200); }
+</style>

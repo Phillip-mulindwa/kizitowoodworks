@@ -1,7 +1,9 @@
 ---
-import { getSite, whatsappUrl, nav } from '../lib/site';
+import { getSite, whatsappUrl, nav, isCurrent } from '../lib/site';
+import Icon from './ui/Icon.astro';
 const site = await getSite();
 const links = nav.filter((l) => l.ready);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const wa = whatsappUrl(site.whatsapp, ['Hello Kizito Woodworks, I would like to talk about a project.']);
 ---
 <header class="site-header">
@@ -9,37 +11,79 @@ const wa = whatsappUrl(site.whatsapp, ['Hello Kizito Woodworks, I would like to 
     <a href="/" class="brand" aria-label="Kizito Woodworks, home">
       <img src="/brand/k-lockup.svg" alt="" width="211" height="68" />
     </a>
-    {links.length > 0 && (
-      <nav aria-label="Main">
-        <ul>
-          {links.map((l) => (
-            <li><a class="link" href={l.href}><span class="label">{l.n}</span> {l.label}</a></li>
-          ))}
-        </ul>
-      </nav>
-    )}
-    <a class="btn btn--chip wa" href={wa} rel="noopener" target="_blank">
-      WhatsApp us <span class="visually-hidden">(opens WhatsApp)</span>
-    </a>
+    <nav class="nav" aria-label="Main">
+      <ul role="list">
+        {links.map((l) => (
+          <li><a class="link" href={l.href} aria-current={isCurrent(l.href, path) ? 'page' : undefined}><span class="label">{l.n}</span> {l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="end">
+      <a class="btn btn--chip wa" href={wa} rel="noopener" target="_blank">
+        <Icon name="message" size={18} /> WhatsApp <span class="visually-hidden">(opens WhatsApp)</span>
+      </a>
+      <details class="mnav">
+        <summary aria-label="Menu"><Icon name="menu" /><Icon name="close" /></summary>
+        <nav class="mnav__panel" aria-label="Main, mobile">
+          <ul role="list">
+            <li><a href="/" aria-current={path === '/' ? 'page' : undefined}><span class="label">00</span> Home</a></li>
+            {links.map((l) => (
+              <li><a href={l.href} aria-current={isCurrent(l.href, path) ? 'page' : undefined}><span class="label">{l.n}</span> {l.label}</a></li>
+            ))}
+          </ul>
+          <div class="mnav__contact">
+            {site.phones.map((p) => <a class="link" href={`tel:${p.e164}`}>{p.display}</a>)}
+            <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        </nav>
+      </details>
+    </div>
   </div>
   <div class="tape" aria-hidden="true"></div>
 </header>
 
+<script>
+  // Close the mobile menu on Escape, and when a link inside it is followed
+  document.querySelectorAll<HTMLDetailsElement>('.mnav').forEach((d) => {
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.open = false; d.querySelector('summary')?.focus(); } });
+    d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (d.open = false)));
+  });
+</script>
+
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); }
+  .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(10px); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); min-height: 76px; }
-  .brand img { width: clamp(150px, 18vw, 211px); height: auto; }
-  nav ul { display: flex; gap: var(--s-6); list-style: none; padding: 0; }
-  nav .label { color: var(--gold-700); margin-right: 4px; }
-  @media (max-width: 1024px) { nav { display: none; } }
-  .wa { --bg: transparent; --fg: var(--blue-800); --bd: var(--gold-500); }
-  .wa:hover { --bg: var(--blue-800); --fg: var(--paper); --bd: var(--blue-800); }
-  /* The measuring tape: centimetre ticks along the header edge */
+  .brand img { width: clamp(140px, 16vw, 200px); height: auto; }
+  .nav ul { display: flex; gap: var(--s-7); list-style: none; padding: 0; }
+  .nav a { font-weight: 500; }
+  .nav a[aria-current='page'] { background-size: 100% 1px; }
+  .nav .label, .mnav .label { color: var(--gold-700); margin-right: 4px; }
+  .end { display: flex; align-items: center; gap: var(--s-3); }
+  .wa { --bg: var(--blue-800); --fg: var(--paper); --bd: var(--blue-800); gap: var(--s-2); }
+  .wa:hover { --bg: var(--blue-900); --bd: var(--blue-900); }
+
+  .mnav { position: relative; }
+  .mnav summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border: 1px solid var(--rule); }
+  .mnav summary::-webkit-details-marker { display: none; }
+  .mnav summary :global(.icon:last-child), .mnav[open] summary :global(.icon:first-child) { display: none; }
+  .mnav[open] summary :global(.icon:last-child) { display: block; }
+  .mnav__panel {
+    position: fixed; inset: 85px 0 auto 0; background: var(--paper); border-bottom: 1px solid var(--gold-500);
+    padding: var(--s-5) var(--margin) var(--s-7); display: grid; gap: var(--s-6); box-shadow: 0 30px 60px -30px rgb(10 22 40 / 0.35);
+  }
+  .mnav__panel ul { list-style: none; padding: 0; display: grid; }
+  .mnav__panel li a { display: flex; align-items: baseline; gap: var(--s-3); padding-block: var(--s-3); border-bottom: 1px solid var(--rule); font: 500 var(--step-3) / 1.1 var(--font-display); letter-spacing: -0.03em; }
+  .mnav__panel li a[aria-current='page'] { color: var(--gold-700); }
+  .mnav__contact { display: grid; gap: var(--s-2); justify-items: start; }
+
+  @media (max-width: 1023px) { .nav { display: none; } }
+  @media (min-width: 1024px) { .mnav { display: none; } }
+  @media (max-width: 420px) { .wa { padding: 0 var(--s-4); } }
+
   .tape {
     height: 9px; border-top: 1px solid var(--gold-500);
     background:
       repeating-linear-gradient(90deg, var(--gold-500) 0 1px, transparent 1px 10px) top / 100% 4px no-repeat,
       repeating-linear-gradient(90deg, var(--gold-500) 0 1px, transparent 1px 50px) top / 100% 8px no-repeat;
-    opacity: 0.85;
   }
 </style>

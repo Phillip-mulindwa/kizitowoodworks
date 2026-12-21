@@ -1,0 +1,609 @@
+[
+  {
+    "id": "p00-furniture",
+    "kind": "photo",
+    "image": "../assets/work/p00-furniture.jpg",
+    "category": "furniture",
+    "stage": "finished",
+    "title": "Drawer unit",
+    "featured": false
+  },
+  {
+    "id": "p01-furniture",
+    "kind": "photo",
+    "image": "../assets/work/p01-furniture.jpg",
+    "category": "furniture",
+    "stage": "finished",
+    "title": "Drawer unit, open",
+    "featured": false
+  },
+  {
+    "id": "p02-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p02-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "White kitchen, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p03-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p03-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Kitchen with dark wall units, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p05-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p05-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "White kitchen with black tiles",
+    "featured": false
+  },
+  {
+    "id": "p06-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p06-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Cherry wardrobe wall",
+    "featured": false
+  },
+  {
+    "id": "p07-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p07-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Cherry wardrobes",
+    "featured": false
+  },
+  {
+    "id": "p08-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p08-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "L-shaped cherry kitchen",
+    "featured": false
+  },
+  {
+    "id": "p09-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p09-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Charcoal wardrobe",
+    "featured": false
+  },
+  {
+    "id": "p10-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p10-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Grey and oak walk-in closet",
+    "featured": false
+  },
+  {
+    "id": "p11-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p11-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Charcoal floor-to-ceiling wardrobe",
+    "featured": false
+  },
+  {
+    "id": "p12-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p12-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Walk-in closet with drawers",
+    "featured": true
+  },
+  {
+    "id": "p13-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p13-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Closet drawers, open",
+    "featured": false
+  },
+  {
+    "id": "p14-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p14-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Grey closet",
+    "featured": false
+  },
+  {
+    "id": "p15-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p15-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Charcoal wardrobe beside a window",
+    "featured": false
+  },
+  {
+    "id": "p16-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p16-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Charcoal wardrobe wall",
+    "featured": false
+  },
+  {
+    "id": "p17-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p17-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Storage cupboard with lit shelving",
+    "featured": false
+  },
+  {
+    "id": "p18-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p18-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Kitchen, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p19-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p19-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Kitchen island, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p20-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p20-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Oak kitchen, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p21-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p21-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Oak kitchen with wine rack, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p22-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p22-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Kitchen with charcoal island",
+    "featured": true
+  },
+  {
+    "id": "p23-offices",
+    "kind": "photo",
+    "image": "../assets/work/p23-offices.jpg",
+    "category": "offices",
+    "stage": "finished",
+    "title": "Meeting table",
+    "featured": false
+  },
+  {
+    "id": "p24-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p24-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Two-tone kitchen, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p25-offices",
+    "kind": "photo",
+    "image": "../assets/work/p25-offices.jpg",
+    "category": "offices",
+    "stage": "finished",
+    "title": "Boardroom table",
+    "featured": false
+  },
+  {
+    "id": "p26-offices",
+    "kind": "photo",
+    "image": "../assets/work/p26-offices.jpg",
+    "category": "offices",
+    "stage": "finished",
+    "title": "Conference table",
+    "featured": false
+  },
+  {
+    "id": "p27-offices",
+    "kind": "photo",
+    "image": "../assets/work/p27-offices.jpg",
+    "category": "offices",
+    "stage": "in-progress",
+    "title": "Reception counter, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p28-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p28-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Kitchen with glass-front units",
+    "featured": true
+  },
+  {
+    "id": "p29-offices",
+    "kind": "photo",
+    "image": "../assets/work/p29-offices.jpg",
+    "category": "offices",
+    "stage": "finished",
+    "title": "Slatted reception counter",
+    "featured": true
+  },
+  {
+    "id": "p30-tv-walls",
+    "kind": "photo",
+    "image": "../assets/work/p30-tv-walls.jpg",
+    "category": "tv-walls",
+    "stage": "in-progress",
+    "title": "TV unit, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p31-offices",
+    "kind": "photo",
+    "image": "../assets/work/p31-offices.jpg",
+    "category": "offices",
+    "stage": "in-progress",
+    "title": "Reception counter, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p32-kitchens",
+    "kind": "photo",
+    "image": "../assets/work/p32-kitchens.jpg",
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Light grey kitchen",
+    "featured": false
+  },
+  {
+    "id": "p33-tv-walls",
+    "kind": "photo",
+    "image": "../assets/work/p33-tv-walls.jpg",
+    "category": "tv-walls",
+    "stage": "finished",
+    "title": "Fluted TV wall with LED",
+    "featured": true
+  },
+  {
+    "id": "p34-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p34-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "in-progress",
+    "title": "Wardrobe carcass, during fitting",
+    "featured": false
+  },
+  {
+    "id": "p35-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p35-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Oak wardrobe wall",
+    "featured": true
+  },
+  {
+    "id": "p36-tv-walls",
+    "kind": "photo",
+    "image": "../assets/work/p36-tv-walls.jpg",
+    "category": "tv-walls",
+    "stage": "finished",
+    "title": "Marble-effect TV wall",
+    "featured": true
+  },
+  {
+    "id": "p37-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p37-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Oak corner wardrobe",
+    "featured": false
+  },
+  {
+    "id": "p38-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p38-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Wardrobe with tinted glass doors",
+    "featured": false
+  },
+  {
+    "id": "p39-furniture",
+    "kind": "photo",
+    "image": "../assets/work/p39-furniture.jpg",
+    "category": "furniture",
+    "stage": "finished",
+    "title": "Open oak cabinet",
+    "featured": false
+  },
+  {
+    "id": "p40-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p40-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Oak closet with dressing nook",
+    "featured": false
+  },
+  {
+    "id": "p41-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p41-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Grey corner closet",
+    "featured": false
+  },
+  {
+    "id": "p42-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p42-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "L-shaped grey closet",
+    "featured": false
+  },
+  {
+    "id": "p43-wardrobes",
+    "kind": "photo",
+    "image": "../assets/work/p43-wardrobes.jpg",
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Wardrobe with open shelving",
+    "featured": false
+  },
+  {
+    "id": "v00-doors",
+    "kind": "video",
+    "image": "../assets/work/v00-doors.jpg",
+    "video": "/video/v00-doors.mp4",
+    "duration": 6,
+    "category": "doors",
+    "stage": "in-progress",
+    "title": "Panel doors in the workshop yard",
+    "featured": false
+  },
+  {
+    "id": "v01-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v01-kitchens.jpg",
+    "video": "/video/v01-kitchens.mp4",
+    "duration": 13,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Two-tone kitchen walk-through",
+    "featured": false
+  },
+  {
+    "id": "v02-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v02-kitchens.jpg",
+    "video": "/video/v02-kitchens.mp4",
+    "duration": 10,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Walnut kitchen with island",
+    "featured": true
+  },
+  {
+    "id": "v03-furniture",
+    "kind": "video",
+    "image": "../assets/work/v03-furniture.jpg",
+    "video": "/video/v03-furniture.mp4",
+    "duration": 12,
+    "category": "furniture",
+    "stage": "finished",
+    "title": "Wooden bar counter",
+    "featured": false
+  },
+  {
+    "id": "v04-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v04-kitchens.jpg",
+    "video": "/video/v04-kitchens.mp4",
+    "duration": 10,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "White shaker-style kitchen",
+    "featured": false
+  },
+  {
+    "id": "v05-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v05-kitchens.jpg",
+    "video": "/video/v05-kitchens.mp4",
+    "duration": 20,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "White and black kitchen",
+    "featured": false
+  },
+  {
+    "id": "v06-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v06-kitchens.jpg",
+    "video": "/video/v06-kitchens.mp4",
+    "duration": 19,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Kitchen and utility area",
+    "featured": false
+  },
+  {
+    "id": "v07-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v07-kitchens.jpg",
+    "video": "/video/v07-kitchens.mp4",
+    "duration": 6,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "White kitchen with tall units",
+    "featured": false
+  },
+  {
+    "id": "v08-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v08-kitchens.jpg",
+    "video": "/video/v08-kitchens.mp4",
+    "duration": 7,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Oak kitchen",
+    "featured": false
+  },
+  {
+    "id": "v09-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v09-wardrobes.jpg",
+    "video": "/video/v09-wardrobes.mp4",
+    "duration": 22,
+    "category": "wardrobes",
+    "stage": "in-progress",
+    "title": "Wardrobe being installed",
+    "featured": false
+  },
+  {
+    "id": "v10-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v10-wardrobes.jpg",
+    "video": "/video/v10-wardrobes.mp4",
+    "duration": 36,
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Cabinet interiors and drawer runners",
+    "featured": false
+  },
+  {
+    "id": "v11-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v11-kitchens.jpg",
+    "video": "/video/v11-kitchens.mp4",
+    "duration": 31,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "Oak kitchen with island",
+    "featured": false
+  },
+  {
+    "id": "v12-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v12-wardrobes.jpg",
+    "video": "/video/v12-wardrobes.mp4",
+    "duration": 13,
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Grey closet walk-through",
+    "featured": false
+  },
+  {
+    "id": "v13-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v13-wardrobes.jpg",
+    "video": "/video/v13-wardrobes.mp4",
+    "duration": 12,
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Walk-in closet walk-through",
+    "featured": false
+  },
+  {
+    "id": "v14-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v14-kitchens.jpg",
+    "video": "/video/v14-kitchens.mp4",
+    "duration": 14,
+    "category": "kitchens",
+    "stage": "finished",
+    "title": "White kitchen with black tops",
+    "featured": false
+  },
+  {
+    "id": "v15-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v15-wardrobes.jpg",
+    "video": "/video/v15-wardrobes.mp4",
+    "duration": 14,
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Marble-effect wardrobe",
+    "featured": true
+  },
+  {
+    "id": "v16-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v16-wardrobes.jpg",
+    "video": "/video/v16-wardrobes.mp4",
+    "duration": 24,
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Marble-effect wardrobe and shelving",
+    "featured": true
+  },
+  {
+    "id": "v17-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v17-kitchens.jpg",
+    "video": "/video/v17-kitchens.mp4",
+    "duration": 12,
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Grey kitchen, finishing",
+    "featured": false
+  },
+  {
+    "id": "v18-kitchens",
+    "kind": "video",
+    "image": "../assets/work/v18-kitchens.jpg",
+    "video": "/video/v18-kitchens.mp4",
+    "duration": 16,
+    "category": "kitchens",
+    "stage": "in-progress",
+    "title": "Grey kitchen, during fitting",
+    "featured": false
+  },
+  {
+    "id": "v19-wardrobes",
+    "kind": "video",
+    "image": "../assets/work/v19-wardrobes.jpg",
+    "video": "/video/v19-wardrobes.mp4",
+    "duration": 13,
+    "category": "wardrobes",
+    "stage": "finished",
+    "title": "Grey floor-to-ceiling closet",
+    "featured": false
+  }
+]

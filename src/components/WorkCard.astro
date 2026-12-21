@@ -1,0 +1,68 @@
+---
+/**
+ * One piece of work: a photo, or a video shown as its poster frame.
+ * It is a real link to the full photo or video, so it works without JavaScript;
+ * with JavaScript, src/components/Lightbox.astro opens it in place.
+ * Videos preview silently on hover (desktop) and never autoplay with sound.
+ */
+import { Image, getImage } from 'astro:assets';
+import Icon from './ui/Icon.astro';
+import { sectorLabel, type WorkItem } from '../lib/work';
+
+interface Props {
+  item: WorkItem;
+  sizes?: string;
+  eager?: boolean;
+  showSector?: boolean;
+  reveal?: boolean;
+}
+const { item, sizes = '(min-width: 1024px) 33vw, (min-width: 700px) 50vw, 100vw', eager = false, showSector = true, reveal = true } = Astro.props;
+const d = item.data;
+const full = d.kind === 'photo' ? (await getImage({ src: d.image, width: 1600 })).src : d.video!;
+const poster = (await getImage({ src: d.image, width: 720 })).src;
+const alt = `${d.title}${d.stage === 'in-progress' ? '' : ''}`;
+const mins = d.duration ? `${Math.floor(d.duration / 60)}:${String(d.duration % 60).padStart(2, '0')}` : '';
+---
+<figure class="wc" data-cat={d.category} data-kind={d.kind}>
+  <a
+    class="wc__media"
+    href={full}
+    data-lightbox
+    data-kind={d.kind}
+    data-poster={poster}
+    data-title={d.title}
+    data-meta={[sectorLabel(d.category), d.stage === 'in-progress' ? 'During fitting' : ''].filter(Boolean).join(' · ')}
+    {...(reveal ? { 'data-reveal': 'image' } : {})}
+  >
+    <Image src={d.image} alt={alt} widths={[360, 540, 720, 1000]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+    {d.kind === 'video' && (
+      <>
+        <video class="wc__preview" muted loop playsinline preload="none" data-src={d.video} aria-hidden="true" tabindex="-1"></video>
+        <span class="wc__play"><Icon name="play" size={20} /><span class="label">Video {mins}</span></span>
+      </>
+    )}
+    {d.stage === 'in-progress' && <span class="wc__stage label">During fitting</span>}
+    <span class="visually-hidden">{d.kind === 'video' ? 'Play video' : 'View larger'}</span>
+  </a>
+  <figcaption>
+    <span class="wc__title">{d.title}</span>
+    {showSector && <span class="caption">{sectorLabel(d.category)}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .wc { display: grid; gap: var(--s-3); break-inside: avoid; margin-bottom: var(--gutter); }
+  .wc__media { position: relative; display: block; overflow: hidden; background: var(--blue-100); }
+  .wc__media :global(img), .wc__preview { width: 100%; height: auto; transition: transform 1.1s var(--ease-craft); }
+  .wc__preview { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+  .wc__media.is-previewing .wc__preview { opacity: 1; }
+  .wc__media:hover :global(img) { transform: scale(1.03); }
+  .wc__play {
+    position: absolute; left: var(--s-3); bottom: var(--s-3); display: inline-flex; align-items: center; gap: var(--s-2);
+    padding: 8px 12px 8px 10px; background: rgb(10 22 40 / 0.78); color: var(--paper); backdrop-filter: blur(6px);
+  }
+  .wc__play .label { color: var(--paper); }
+  .wc__stage { position: absolute; top: var(--s-3); left: var(--s-3); padding: 5px 9px; background: var(--paper); color: var(--blue-900); }
+  figcaption { display: grid; gap: 2px; }
+  .wc__title { font: 500 var(--step-0) / 1.3 var(--font-display); letter-spacing: -0.01em; color: var(--blue-900); }
+</style>

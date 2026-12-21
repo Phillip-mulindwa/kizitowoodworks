@@ -10,3 +10,6 @@ dist/
 .netlify
 # Fontshare fonts are downloaded at build time (licence forbids public redistribution)
 public/fonts/
+
+# Generated from licensed font files that are present locally
+src/styles/licensed-fonts.css
