@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 230" role="img" aria-label="Kizito Woodworks: crossed hammer and screwdriver"><title>Kizito Woodworks: crossed hammer and screwdriver</title><defs>
+<linearGradient id="cwood" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#E2BD86"/><stop offset=".45" stop-color="#C08F55"/><stop offset="1" stop-color="#8A5A2E"/></linearGradient>
+<linearGradient id="cgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1DFB4"/><stop offset=".42" stop-color="#C6A46A"/><stop offset=".7" stop-color="#9C7A43"/><stop offset="1" stop-color="#D9C08E"/></linearGradient>
+<linearGradient id="cgoldv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E3BC"/><stop offset=".5" stop-color="#B99555"/><stop offset="1" stop-color="#7E6233"/></linearGradient>
+<linearGradient id="csteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F2ED"/><stop offset=".5" stop-color="#B9B4AB"/><stop offset="1" stop-color="#6F6A62"/></linearGradient>
+<linearGradient id="cblue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A78B8"/><stop offset=".45" stop-color="#1F3D6E"/><stop offset="1" stop-color="#0C1A33"/></linearGradient>
+<radialGradient id="cglow" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#2A4C83"/><stop offset="1" stop-color="#0C1A33"/></radialGradient>
+</defs><g transform="translate(120 112)"><g transform="scale(0.95)"><g transform="translate(4 6)" fill="#000" opacity=".25"><g transform="rotate(-45) translate(-88 0)"><rect x="0" y="-7.5" width="150" height="15" rx="7.5"/><path d="M134 -48H166V10H136Z"/></g></g><g transform="rotate(-135) translate(-90 0)"><g>
+<rect x="0" y="-11" width="62" height="22" rx="9" fill="url(#cblue)"/>
+<path d="M14 -9.5V9.5" stroke="#0C1A33" stroke-width="2.2" opacity=".55"/><path d="M24 -9.5V9.5" stroke="#0C1A33" stroke-width="2.2" opacity=".55"/><path d="M34 -9.5V9.5" stroke="#0C1A33" stroke-width="2.2" opacity=".55"/><path d="M44 -9.5V9.5" stroke="#0C1A33" stroke-width="2.2" opacity=".55"/>
+<path d="M5 -7H56" stroke="#9DBBE6" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>
+<rect x="60" y="-9" width="9" height="18" rx="2" fill="url(#cgoldv)"/>
+<rect x="68" y="-3.6" width="86" height="7.2" fill="url(#csteel)"/>
+<path d="M68 -2.4H154" stroke="#FFFFFF" stroke-width="1.1" opacity=".8"/>
+<path d="M154 -3.6L170 -2V2L154 3.6Z" fill="url(#csteel)"/>
+<path d="M168 -2.2H171V2.2H168Z" fill="#5E5A53"/>
+</g></g><g transform="rotate(-45) translate(-88 0)"><g>
+<rect x="0" y="-7.5" width="150" height="15" rx="7.5" fill="url(#cwood)"/>
+<path d="M12 -2.5C48 -4 80 -1 118 -3M18 2.8C60 1 92 4 132 2" stroke="#7A4E26" stroke-width=".9" fill="none" opacity=".55"/>
+<rect x="4" y="-7.5" width="34" height="15" rx="7.5" fill="#0C1A33" opacity=".22"/>
+<path d="M2 -5.5H150" stroke="#F5DDB0" stroke-width="1.4" opacity=".7"/>
+<path d="M138 -40H162V-14H138Z" fill="url(#cgold)"/>
+<path d="M134 -48H166V-38H134Z" fill="url(#cgoldv)"/>
+<path d="M134 -48H166" stroke="#FBF1D6" stroke-width="1.6"/>
+<path d="M138 -14H162L164 10H136Z" fill="url(#cgold)"/>
+<path d="M136 10H164C166 26 160 40 146 52L141 47C150 36 152 24 150 14Z" fill="url(#cgoldv)"/>
+<path d="M150 10C152 24 156 34 168 44L162 50C150 40 146 26 146 12Z" fill="url(#cgoldv)" opacity=".85"/>
+<path d="M162 -40V10" stroke="#6E5530" stroke-width="2" opacity=".55"/>
+<path d="M139 -40V10" stroke="#FBF1D6" stroke-width="1.4" opacity=".8"/>
+</g></g></g></g></svg>
