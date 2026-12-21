@@ -347,8 +347,8 @@ Each phase ends in a gate.
 - Most videos are 360×640, too small for the hero, so a 1080p reshoot is needed.
 - The current flyer's kitchen photo appears to be stock, so don't reuse it.
 
-**Logo direction.** Keep the flyer's crossed hammer and screwdriver, rebuilt with depth:
+**Logo direction (round 3).** Keep all three flyer tools (hammer, screwdriver and drill) as precise geometric shapes in flat two-tone brushed gold. No cartoon shading. The owner asked for professional work.
 
-- A brushed-gold head, an oak handle and a blue fluted screwdriver, inside a measuring-tape ring.
+- Hammer and screwdriver crossed, the drill centred, inside a measuring-tape ring.
 - The Zodiak "Kizito" wordmark, with "Woodworks" inside a gold dimension line.
-- Sources are in `brand/`. The `t-*` files are current; the `c*` files are parked round-1 explorations.
+- Sources are in `brand/`. The `k-*` files are current; the `c*` files are parked round-1 explorations.
