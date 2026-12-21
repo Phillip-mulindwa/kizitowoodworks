@@ -3,7 +3,7 @@
  * 3:1 non-text contrast rule. Errors are maroon, with text and an icon, never colour alone.
  */
 .field { display: grid; gap: var(--s-2); align-content: start; }
-.field__label { font: 500 var(--step-0) / 1.3 var(--font-body); color: var(--bone); }
+.field__label { font: 500 var(--step-0) / 1.3 var(--font-body); color: var(--text); }
 .field__label .opt { font-weight: 400; color: var(--muted); }
 .field__hint { font-size: var(--step--1); color: var(--muted); }
 .field__error { display: none; align-items: center; gap: var(--s-2); font-size: var(--step--1); font-weight: 500; color: var(--wine); }
@@ -11,19 +11,19 @@
 
 .input, .select, .textarea {
   width: 100%; min-height: 52px; padding: 0 var(--s-4);
-  font: 400 var(--step-0) / 1.4 var(--font-body); color: var(--bone);
-  background: var(--ink-3);
+  font: 400 var(--step-0) / 1.4 var(--font-body); color: var(--text);
+  background: var(--bg-3);
   border: 1px solid var(--field); border-radius: var(--radius-field);
   transition: border-color var(--dur-fast) var(--ease-craft), box-shadow var(--dur-fast) var(--ease-craft);
 }
 .textarea { padding-block: var(--s-3); min-height: 140px; resize: vertical; }
 .input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 1; }
-.input:hover, .select:hover, .textarea:hover { border-color: var(--bone-2); }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--text-2); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible {
-  outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold);
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent);
 }
 .field[data-invalid] :is(.input, .select, .textarea) { border-color: var(--wine); box-shadow: inset 3px 0 0 var(--wine); }
-:is(.input, .select, .textarea):disabled { background: var(--ink-2); color: var(--line-strong); border-style: dashed; cursor: not-allowed; }
+:is(.input, .select, .textarea):disabled { background: var(--bg-2); color: var(--line-strong); border-style: dashed; cursor: not-allowed; }
 
 .select {
   appearance: none; padding-right: var(--s-8); cursor: pointer;
@@ -33,7 +33,7 @@
 
 /* Checkbox and radio: native controls, sized up and tinted */
 .choice { display: flex; align-items: flex-start; gap: var(--s-3); min-height: 44px; padding-block: var(--s-2); cursor: pointer; }
-.choice input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--bone); cursor: pointer; }
+.choice input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--text); cursor: pointer; }
 .choice input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 fieldset.field { border: 0; padding: 0; margin: 0; }
 fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
@@ -44,20 +44,20 @@ fieldset.field legend { padding: 0; margin-bottom: var(--s-2); }
 .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .chip > span {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--s-4);
-  border: 1px solid var(--field); border-radius: 999px; font-size: var(--step--1); font-weight: 500; color: var(--bone);
+  border: 1px solid var(--field); border-radius: 999px; font-size: var(--step--1); font-weight: 500; color: var(--text);
   transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
 }
-.chip input:checked + span { background: var(--bone); border-color: var(--bone); color: var(--ink); }
+.chip input:checked + span { background: var(--text); border-color: var(--text); color: var(--bg); }
 .chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* File upload: the button looks like an outline button */
 .file { font-size: var(--step--1); color: var(--muted); }
 .file::file-selector-button {
   min-height: 44px; margin-right: var(--s-4); padding: 0 var(--s-5); cursor: pointer;
-  font: 500 var(--step--1) var(--font-body); color: var(--bone);
-  background: transparent; border: 1px solid var(--bone); border-radius: 0;
+  font: 500 var(--step--1) var(--font-body); color: var(--text);
+  background: transparent; border: 1px solid var(--text); border-radius: 0;
 }
-.file::file-selector-button:hover { background: var(--bone); color: var(--ink); }
+.file::file-selector-button:hover { background: var(--text); color: var(--bg); }
 
-.form-status { padding: var(--s-4); border-left: 2px solid var(--gold); background: var(--ink-2); color: var(--bone); }
+.form-status { padding: var(--s-4); border-left: 2px solid var(--accent); background: var(--bg-2); color: var(--text); }
 .form-status:empty { display: none; }

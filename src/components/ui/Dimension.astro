@@ -17,7 +17,7 @@ const { value, orientation = 'horizontal', class: cls } = Astro.props;
 </span>
 
 <style>
-  .dim { --c: var(--gold); display: flex; align-items: center; gap: var(--s-2); color: var(--c); }
+  .dim { --c: var(--accent); display: flex; align-items: center; gap: var(--s-2); color: var(--c); }
   .dim__value { color: var(--c); white-space: nowrap; }
   .dim__line { flex: 1; height: 1px; background: currentColor; position: relative; min-width: 16px; }
   .dim__line:first-child::before, .dim__line:last-child::after {

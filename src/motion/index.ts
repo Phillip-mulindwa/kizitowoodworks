@@ -11,23 +11,14 @@ import { CustomEase } from 'gsap/CustomEase';
 import { initSmoothScroll } from './smoothScroll';
 import { initReveal } from './reveal';
 import { initDrawLines } from './drawLines';
-import { initMarquee } from './marquee';
 import { initParallax } from './parallax';
-import { initWords } from './words';
 import { initCursorPreview } from './cursorPreview';
-import { initHorizontal } from './horizontal';
-import { initHero } from './hero';
-import { initMagnetic } from './magnetic';
-import { initSketch } from './sketch';
-import { initIntro } from './intro';
-import { initAssemble } from './assemble';
 import type { Cleanup, MotionModule } from './types';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, CustomEase);
 gsap.defaults({ ease: 'power3.out', duration: 0.7 });
 
-// Order matters: pinned sections first, so triggers below them measure the added pin space
-const modules: MotionModule[] = [initIntro, initHero, initSketch, initHorizontal, initReveal, initAssemble, initDrawLines, initMarquee, initParallax, initWords, initCursorPreview, initMagnetic];
+const modules: MotionModule[] = [initReveal, initDrawLines, initParallax, initCursorPreview];
 
 let cleanups: Cleanup[] = [];
 

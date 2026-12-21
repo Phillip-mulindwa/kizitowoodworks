@@ -3,11 +3,11 @@ import { getSite, whatsappUrl, nav } from '../lib/site';
 const site = await getSite();
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer">
+<footer class="site-footer is-deep">
   <div class="wrap">
     <div class="top">
-      <p class="big">Bring us the idea. <em>We'll build the room.</em></p>
-      <a class="btn" href="/contact" data-magnetic>Start a project <span class="arrow" aria-hidden="true">→</span></a>
+      <p class="big">Planning a kitchen, wardrobe or office? <em>Send us a photo and the rough size.</em></p>
+      <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="cols">
       <div>
@@ -30,20 +30,19 @@ const year = new Date().getFullYear();
         <p>{[site.address, site.city, site.country].filter(Boolean).join(', ')}</p>
       </div>
     </div>
-    <div class="mark" aria-hidden="true">Kizito</div>
     <div class="legal caption"><span>© {year} {site.name}</span><span>Kitchens · Wardrobes · Interiors</span></div>
   </div>
 </footer>
 
 <style>
-  .site-footer { padding-top: var(--section); background: var(--ink); border-top: 1px solid var(--line); overflow: hidden; }
+  .site-footer { padding-top: var(--section); --line: rgb(246 241 233 / 0.16); }
+  .site-footer .label, .site-footer .caption { color: #c9bcac; }
+  .cols a { color: var(--cream); }
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-6); padding-bottom: var(--s-8); }
-  .big { font: 400 var(--step-4) / 1 var(--font-display); letter-spacing: -0.04em; max-width: 16ch; }
-  .big em { font-style: normal; color: var(--gold); }
+  .big { font: 500 var(--step-3) / 1.1 var(--font-display); letter-spacing: -0.03em; max-width: 22ch; color: var(--cream); }
+  .big em { font-style: normal; color: #d9b98a; }
   .cols { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); padding-block: var(--s-7); border-top: 1px solid var(--line); }
-  .cols ul { list-style: none; padding: 0; display: grid; gap: var(--s-2); margin-top: var(--s-3); color: var(--bone-2); }
-  .cols .label + p { margin-top: var(--s-3); color: var(--bone-2); }
-  /* The name, set huge and cut off by the page edge */
-  .mark { font: 400 clamp(6rem, 27vw, 26rem) / 0.78 var(--font-display); letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgb(201 169 124 / 0.35); margin-top: var(--s-6); white-space: nowrap; user-select: none; }
+  .cols ul { list-style: none; padding: 0; display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+  .cols .label + p { margin-top: var(--s-3); }
   .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-5); border-top: 1px solid var(--line); }
 </style>

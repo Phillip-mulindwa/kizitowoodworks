@@ -1,45 +1,47 @@
 /*
- * Kizito Woodworks: "Dark cinematic". Warm black, bone white, champagne gold.
- * Gold is an accent (numbers, lines, one word), never a fill.
+ * Kizito Woodworks: "Stone and walnut". Warm stone ground, walnut brown for action,
+ * one copper-brown accent word. Light, so the real photos of bright rooms sit naturally.
  */
 :root {
-  --ink: #0c0b09;       /* page background: warm black */
-  --ink-2: #14130f;     /* raised sections */
-  --ink-3: #1d1b17;     /* cards, fields */
-  --navy: #121a28;      /* deep navy panel, used once or twice per page */
-  --bone: #ede8df;      /* text */
-  --bone-2: #bdb6aa;    /* secondary text */
-  --muted: #918a7e;     /* captions, metadata */
-  --gold: #c9a97c;      /* champagne gold accent */
-  --gold-deep: #8e7754; /* gold hairlines */
-  --wine: #e09a9a;      /* errors, readable on ink */
-  --line: rgb(237 232 223 / 0.12);
-  --line-strong: rgb(237 232 223 / 0.28);
-  --field: #75705f;     /* field and chip borders: 3:1 or more on ink */
-  --focus: var(--gold);
+  --bg: #eee8df;        /* page background: warm stone */
+  --bg-2: #f8f5ef;      /* lighter panels, alternate sections */
+  --bg-3: #e3dbcf;      /* image placeholders, cards */
+  --deep: #3d2b20;      /* walnut: footer, call-to-action band */
+  --text: #2a1f18;      /* main text */
+  --text-2: #594b40;    /* secondary text */
+  --muted: #6b5d51;     /* captions, metadata */
+  --accent: #8a5a36;    /* copper walnut: one word, numbers, links */
+  --accent-deep: #5e3b22;
+  --walnut: #4a3426;    /* primary buttons */
+  --cream: #f6f1e9;     /* text on walnut */
+  --wine: #9b2c2c;      /* errors */
+  --line: rgb(42 31 24 / 0.12);
+  --line-strong: rgb(42 31 24 / 0.28);
+  --field: #8c7d6f;     /* field and chip borders: 3:1 or more on stone */
+  --focus: var(--accent);
 
   --font-display: 'Aeonik', 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Berkelium Sans', 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.85rem);
+  --step--1: clamp(0.85rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
-  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
-  --step-3: clamp(1.9rem, 1.5rem + 1.8vw, 3.2rem);
-  --step-4: clamp(2.4rem, 1.7rem + 3.4vw, 5rem);
-  --step-5: clamp(3rem, 1.8rem + 6vw, 8rem);
-  --step-display: clamp(3.4rem, 1rem + 10.5vw, 13rem);
+  --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.3rem);
+  --step-2: clamp(1.4rem, 1.25rem + 0.7vw, 1.9rem);
+  --step-3: clamp(1.8rem, 1.5rem + 1.4vw, 2.8rem);
+  --step-4: clamp(2.2rem, 1.7rem + 2.4vw, 4rem);
+  --step-5: clamp(2.6rem, 1.8rem + 3.8vw, 5.4rem);
   --measure: 62ch;
 
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
   --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px; --s-11: 192px;
-  --section: clamp(96px, 13vw, 200px);
+  --section: clamp(72px, 9vw, 140px);
 
   --gutter: clamp(16px, 2vw, 28px);
-  --margin: clamp(20px, 4.5vw, 72px);
-  --max: 1680px;
-  --radius-field: 2px;
+  --margin: clamp(20px, 4vw, 56px);
+  --max: 1440px;
+  --radius: 6px;
+  --radius-field: 4px;
 
   --dur-fast: 0.3s;
   --dur-base: 0.7s;

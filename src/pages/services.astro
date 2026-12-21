@@ -33,7 +33,7 @@ const previews = Object.fromEntries(await Promise.all(services.map(async (s) => 
           {services.map((s, i) => (
             <li data-preview={previews[s.id]}>
               <a href={`#${s.id}`}>
-                <span class="label label--gold">{String(i + 1).padStart(2, '0')}</span>
+                <span class="label label--accent">{String(i + 1).padStart(2, '0')}</span>
                 <span class="jump__name">{s.title}</span>
                 <span class="caption">{countLabel(countBy(work, s.id))}</span>
               </a>
@@ -71,29 +71,23 @@ const previews = Object.fromEntries(await Promise.all(services.map(async (s) => 
     );
   })}
 
-  <section class="section is-navy cta">
-    <div class="wrap cta__inner">
-      <h2>Not sure which one? <em>Send us a photo of the room.</em></h2>
-      <a class="btn" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
-  </section>
   <Lightbox />
 </Base>
 
 <style>
   .page-head { padding-block: clamp(48px, 8vw, 112px) var(--s-8); border-bottom: 1px solid var(--line); }
   .page-head .wrap { display: grid; gap: var(--s-6); }
-  .page-head h1 { font-size: var(--step-5); max-width: 18ch; color: var(--bone); }
-  .page-head h1 em { color: var(--gold); }
+  .page-head h1 { font-size: var(--step-5); max-width: 18ch; color: var(--text); }
+  .page-head h1 em { color: var(--accent); }
   .jump ul { list-style: none; padding: 0; margin-top: var(--s-8); border-top: 1px solid var(--line); }
   .jump li { max-width: none; }
   .jump a { display: grid; grid-template-columns: 48px 1fr auto; align-items: baseline; gap: var(--s-4); padding-block: clamp(14px, 2vw, 26px); border-bottom: 1px solid var(--line); transition: padding 0.6s var(--ease-settle), color 0.4s; }
   .jump__name { font: 400 var(--step-3) / 1 var(--font-display); letter-spacing: -0.04em; }
-  .jump a:hover { padding-left: var(--s-5); color: var(--gold); }
+  .jump a:hover { padding-left: var(--s-5); color: var(--accent); }
 
   .svc { scroll-margin-top: 90px; border-bottom: 1px solid var(--line); }
   .svc .btn { border-radius: 999px; }
-  .svc--alt { background: var(--ink-2); }
+  .svc--alt { background: var(--bg-2); }
   .svc__grid { display: grid; gap: var(--s-8); align-items: start; }
   @media (min-width: 1024px) {
     .svc__grid { grid-template-columns: 5fr 7fr; }
@@ -101,19 +95,15 @@ const previews = Object.fromEntries(await Promise.all(services.map(async (s) => 
     .svc__text { position: sticky; top: 120px; }
   }
   .svc__text { display: grid; gap: var(--s-5); justify-items: start; }
-  .svc h2 { font-size: var(--step-4); color: var(--bone); }
+  .svc h2 { font-size: var(--step-4); color: var(--text); }
   .svc__lead { font-size: var(--step-1); }
   .svc__list { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
   .svc__list li { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--line); min-width: 260px; }
-  .svc__list :global(.icon) { color: var(--gold); flex: none; }
+  .svc__list :global(.icon) { color: var(--accent); flex: none; }
   .svc__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-2); }
   .svc__media { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: start; }
   /* Stagger the right-hand column, like prints pinned to a board */
   .svc__media > :global(.wc:nth-child(even)) { transform: translateY(var(--s-8)); }
   .svc__media:not(.svc__media--1) { padding-bottom: var(--s-8); }
   .svc__media--1 { grid-template-columns: minmax(0, 420px); }
-
-  .cta__inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-6); }
-  .cta h2 { font-size: var(--step-4); max-width: 22ch; }
-  .cta h2 em { color: var(--gold); }
 </style>

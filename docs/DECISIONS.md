@@ -70,3 +70,13 @@ The owner said the light version did not look premium, the colour was off and no
 **Landing motion:** an opening sequence deals real project photos onto the screen and the last one grows into the hero. It runs once per browser session, can be skipped by click or key, and never runs with reduced motion. The room tiles start scattered and settle into the grid as you scroll. Sketch to Space is pinned on desktop and scrubbed on phones. Selected work scrolls sideways on desktop. With reduced motion everything is visible and still (tested).
 
 **`/styleguide` was removed.** It showed the old light system; gate 2 is passed by the rebuilt pages themselves.
+
+## Stone and walnut (owner rejected the dark version)
+
+The owner said the dark site was too dark, didn't look premium, and the photos were confusing and hid the message. From three light mockups they chose "A and B combined": A's layout (message on the left, one large photo on the right) with B's colours (warm stone `#EEE8DF`, walnut `#4A3426` buttons, copper-brown `#8A5A36` accent) and B's row of three photos under the hero.
+
+**The message comes first.** The first screen says what the business makes, where, and how to get a quote (WhatsApp button and phone number).
+
+**Fewer, cleaner photos.** The home page only uses hand-picked finished rooms with no tools or dust sheets in shot. Everything else stays on the Work page.
+
+**Quiet motion.** The opening sequence, film triptych, marquee, scattered grid, pinned sections, sideways reel and magnetic buttons were removed. What's left: headlines and photos rise in gently, hover zooms, and the photo preview on the Services list.
