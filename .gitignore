@@ -8,3 +8,5 @@ dist/
 *.log
 .vercel
 .netlify
+# Fontshare fonts are downloaded at build time (licence forbids public redistribution)
+public/fonts/

@@ -1,0 +1,45 @@
+---
+import { getSite, whatsappUrl, nav } from '../lib/site';
+const site = await getSite();
+const links = nav.filter((l) => l.ready);
+const wa = whatsappUrl(site.whatsapp, ['Hello Kizito Woodworks, I would like to talk about a project.']);
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label="Kizito Woodworks, home">
+      <img src="/brand/k-lockup.svg" alt="" width="211" height="68" />
+    </a>
+    {links.length > 0 && (
+      <nav aria-label="Main">
+        <ul>
+          {links.map((l) => (
+            <li><a class="link" href={l.href}><span class="label">{l.n}</span> {l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <a class="btn btn--chip wa" href={wa} rel="noopener" target="_blank">
+      WhatsApp us <span class="visually-hidden">(opens WhatsApp)</span>
+    </a>
+  </div>
+  <div class="tape" aria-hidden="true"></div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); min-height: 76px; }
+  .brand img { width: clamp(150px, 18vw, 211px); height: auto; }
+  nav ul { display: flex; gap: var(--s-6); list-style: none; padding: 0; }
+  nav .label { color: var(--gold-700); margin-right: 4px; }
+  @media (max-width: 1024px) { nav { display: none; } }
+  .wa { --bg: transparent; --fg: var(--blue-800); --bd: var(--gold-500); }
+  .wa:hover { --bg: var(--blue-800); --fg: var(--paper); --bd: var(--blue-800); }
+  /* The measuring tape: centimetre ticks along the header edge */
+  .tape {
+    height: 9px; border-top: 1px solid var(--gold-500);
+    background:
+      repeating-linear-gradient(90deg, var(--gold-500) 0 1px, transparent 1px 10px) top / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, var(--gold-500) 0 1px, transparent 1px 50px) top / 100% 8px no-repeat;
+    opacity: 0.85;
+  }
+</style>

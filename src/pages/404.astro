@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page could not be found.">
+  <section class="section drafting nf">
+    <div class="wrap">
+      <p class="label">Sheet 404</p>
+      <h1>This page is still <em>on the drawing board.</em></h1>
+      <p>The link may be old, or the page has not been built yet.</p>
+      <a class="btn" href="/">Back to the home page <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 70vh; display: grid; align-items: center; }
+  .nf .wrap { display: grid; gap: var(--s-5); justify-items: start; }
+  h1 { font-size: var(--step-5); max-width: 16ch; color: var(--blue-900); }
+  h1 em { color: var(--gold-700); }
+</style>

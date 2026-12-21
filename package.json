@@ -1,0 +1,23 @@
+{
+  "name": "kizito-woodworks-site",
+  "type": "module",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "dev": "npm run fonts && astro dev",
+    "build": "npm run fonts && astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.5.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

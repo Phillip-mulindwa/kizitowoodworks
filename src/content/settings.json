@@ -1,0 +1,14 @@
+[
+  {
+    "id": "site",
+    "name": "Kizito Woodworks",
+    "phones": [
+      { "display": "+256 772 490009", "e164": "+256772490009" },
+      { "display": "+256 752 510005", "e164": "+256752510005" }
+    ],
+    "whatsapp": "256772490009",
+    "email": "kizitowoodworks@gmail.com",
+    "country": "Uganda",
+    "socials": []
+  }
+]

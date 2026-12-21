@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getSite, whatsappUrl } from '../lib/site';
+import closet from '../assets/projects/closet.jpg';
+import tvWall from '../assets/projects/tv-wall.jpg';
+import reception from '../assets/projects/reception.jpg';
+
+const site = await getSite();
+const primary = site.phones[0];
+const wa = whatsappUrl(site.whatsapp, [
+  'Hello Kizito Woodworks, I would like to talk about a project.',
+  'Room or item:',
+  'Rough size:',
+]);
+
+// Real photos of finished work. Captions describe only what the photo shows.
+const work = [
+  { img: closet, no: 'A-01', title: 'Walk-in closet', note: 'Open shelving, hanging rails and drawers' },
+  { img: tvWall, no: 'A-02', title: 'TV wall', note: 'Fluted panels with concealed LED lighting' },
+  { img: reception, no: 'A-03', title: 'Reception counter', note: 'Slatted front panel' },
+];
+
+// From the business's own flyer (docs/BRIEF.md, section 13)
+const services = [
+  { no: '01', title: 'Furniture', text: 'Wardrobes, closets, TV walls, tables and storage, made to the size of your room.' },
+  { no: '02', title: 'Kitchens and bathrooms', text: 'Cabinets and fittings, contracted and installed from the drawing to the last handle.' },
+  { no: '03', title: 'Joinery and interiors', text: 'Reception desks, panelling and fit-out for homes, offices and shops.' },
+  { no: '04', title: 'Repair and upholstery', text: 'Furniture repaired, refinished and reupholstered.' },
+];
+---
+<Base
+  title="Home"
+  description="Kizito Woodworks makes bespoke furniture, kitchens, joinery and interiors in Uganda. Bring us the idea, and we will draw it, build it and fit it."
+>
+  <section class="hero drafting">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="label">Sheet 01 · Bespoke furniture and interiors · {site.country}</p>
+        <h1 data-reveal="lines">Bring us the idea. <em>We'll build the room.</em></h1>
+        <p class="intro" data-reveal="fade">
+          Wardrobes, kitchens, TV walls, reception counters and the joinery around them,
+          drawn to your space and made in our workshop.
+        </p>
+        <div class="ctas" data-reveal="fade">
+          <a class="btn" href={wa} rel="noopener" target="_blank">Send us your idea on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--outline" href={`tel:${primary.e164}`}>Call {primary.display}</a>
+        </div>
+      </div>
+
+      <figure class="hero__drawing">
+        <svg data-draw viewBox="0 0 420 470" role="img" aria-labelledby="elev-title">
+          <title id="elev-title">Line drawing of a three-door wardrobe, front elevation</title>
+          <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+            <path data-line data-line-order="0" d="M40 40H380V420H40Z" />
+            <path data-line data-line-order="1" d="M40 400H380" />
+            <path data-line data-line-order="2" d="M153 40V400M266 40V400" />
+            <path data-line data-line-order="3" d="M266 150H380M266 260H380" />
+            <path data-line data-line-order="4" d="M58 60H135V380H58ZM171 60H248V380H171Z" />
+            <path data-line data-line-order="5" stroke-width="2.5" d="M143 200V240M163 200V240M350 105V95M350 205V195M350 315V305" />
+          </g>
+          <g class="dims" fill="none" stroke="var(--gold-700)" stroke-width="1">
+            <path data-dim d="M40 20H380M40 14V26M380 14V26M36 24L44 16M376 24L384 16" />
+            <path data-dim d="M400 40V420M394 40H406M394 420H406M396 44L404 36M396 424L404 416" />
+          </g>
+          <g class="dimtext" fill="var(--gold-700)">
+            <text data-dim x="210" y="14" text-anchor="middle">W 2400</text>
+            <text data-dim x="414" y="230" text-anchor="middle" transform="rotate(90 414 230)">H 2700</text>
+            <text data-dim x="40" y="450">KW · ELEVATION A · 1:25</text>
+          </g>
+        </svg>
+        <figcaption class="caption">Every piece starts as a drawing like this one, sized to the room. Illustration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section work" aria-labelledby="work-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="label">Sheet 02 · Recent work</p>
+        <h2 id="work-h" data-reveal="lines">Made in our workshop, <em>fitted in yours.</em></h2>
+      </header>
+      <ul class="work__list" role="list">
+        {work.map((w, i) => (
+          <li class={`work__item work__item--${i + 1}`}>
+            <figure>
+              <div class="work__img" data-reveal="image">
+                <Image src={w.img} alt={`${w.title}: ${w.note.toLowerCase()}`} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 33vw, (min-width: 700px) 50vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+              </div>
+              <figcaption>
+                <span class="label">{w.no}</span>
+                <span class="work__title">{w.title}</span>
+                <span class="caption">{w.note}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-dark services" aria-labelledby="svc-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="label">Sheet 03 · What we make</p>
+        <h2 id="svc-h" data-reveal="lines">One workshop, <em>from sketch to fitting.</em></h2>
+      </header>
+      <ol class="svc" role="list">
+        {services.map((s) => (
+          <li data-reveal="fade">
+            <span class="label">{s.no}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section start drafting" aria-labelledby="start-h">
+    <div class="wrap start__inner">
+      <p class="label">Sheet 04 · Start a project</p>
+      <h2 id="start-h" data-reveal="lines">A photo of the room and a rough size <em>is enough to begin.</em></h2>
+      <div class="ctas">
+        <a class="btn" href={wa} rel="noopener" target="_blank">Message us on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--outline" href={`mailto:${site.email}`}>Email {site.email}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(48px, 9vw, 128px) var(--section); border-bottom: 1px solid var(--blue-100); }
+  .hero__grid { display: grid; gap: var(--s-8); align-items: center; }
+  @media (min-width: 1024px) { .hero__grid { grid-template-columns: 1.25fr 1fr; } }
+  .hero h1 { font-size: clamp(2.75rem, 7.2vw, 7rem); margin-block: var(--s-5); color: var(--blue-900); }
+  .hero h1 em, h2 em { color: var(--gold-700); }
+  .intro { font-size: var(--step-1); max-width: 34ch; color: var(--blue-800); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+  .hero__drawing { color: var(--blue-800); background: color-mix(in srgb, var(--paper-pure) 80%, transparent); padding: var(--s-5); border: 1px solid var(--blue-100); }
+  .hero__drawing svg { width: 100%; height: auto; display: block; }
+  .dimtext { font: 500 11px var(--font-mono); letter-spacing: 0.06em; }
+  .hero__drawing figcaption { margin-top: var(--s-3); }
+
+  .sec-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-8); max-width: 40rem; }
+  .sec-head h2 { font-size: var(--step-4); }
+  .on-dark h2 em { color: var(--gold-200); }
+
+  .work__list { list-style: none; padding: 0; display: grid; gap: var(--s-7) var(--gutter); }
+  @media (min-width: 700px) { .work__list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) {
+    .work__list { grid-template-columns: repeat(3, 1fr); align-items: start; }
+    .work__item--2 { margin-top: var(--s-9); }
+  }
+  .work__img { overflow: hidden; aspect-ratio: 3 / 4; background: var(--blue-100); }
+  .work__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-craft); }
+  .work__item:hover .work__img :global(img) { transform: scale(1.03); }
+  .work figcaption { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s-3); margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--gold-500); }
+  .work__title { font: 400 var(--step-2) / 1.1 var(--font-display); }
+  .work figcaption .caption { grid-column: 2; }
+
+  .svc { list-style: none; padding: 0; display: grid; gap: 0 var(--gutter); }
+  @media (min-width: 700px) { .svc { grid-template-columns: repeat(2, 1fr); } }
+  .svc li { padding-block: var(--s-6); border-top: 1px solid color-mix(in srgb, var(--gold-200) 35%, transparent); display: grid; gap: var(--s-3); }
+  .svc h3 { font-size: var(--step-3); }
+  .svc p { max-width: 40ch; color: color-mix(in srgb, var(--paper) 82%, transparent); }
+
+  .start__inner { display: grid; gap: var(--s-4); justify-items: start; }
+  .start h2 { font-size: var(--step-4); max-width: 22ch; color: var(--blue-900); }
+</style>

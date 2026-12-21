@@ -1,0 +1,8 @@
+[
+  { "id": "capital-shoppers", "name": "Capital Shoppers", "permissionConfirmed": false },
+  { "id": "marriott-kampala", "name": "Marriott Kampala", "permissionConfirmed": false },
+  { "id": "gustro-bookshop", "name": "Gustro Bookshop", "permissionConfirmed": false },
+  { "id": "aristoc-bookshop", "name": "Aristoc Bookshop", "permissionConfirmed": false },
+  { "id": "theatre-la-bonita", "name": "Theatre La Bonita", "permissionConfirmed": false },
+  { "id": "pepsi", "name": "Pepsi", "permissionConfirmed": false }
+]
