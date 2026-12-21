@@ -12,8 +12,9 @@ export const initIntro: MotionModule = (root) => {
   const el = root.querySelector<HTMLElement>('[data-intro]');
   if (!el) return () => {};
   const done = () => { el.remove(); document.documentElement.classList.remove('intro-on'); };
-  if (sessionStorage.getItem('kw-intro') || !matchMedia(mq.motion).matches) { done(); return () => {}; }
-  sessionStorage.setItem('kw-intro', '1');
+  let seen = true;
+  try { seen = !!sessionStorage.getItem('kw-intro'); sessionStorage.setItem('kw-intro', '1'); } catch { /* storage blocked: skip the intro */ }
+  if (seen || !matchMedia(mq.motion).matches) { done(); return () => {}; }
 
   const cards = gsap.utils.toArray<HTMLElement>(el.querySelectorAll('[data-intro-card]'));
   const word = el.querySelector('[data-intro-word]');
