@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './fonts.css';
+@import './forms.css';
 
 /* Cross-document page transitions: no JS needed, and unsupported browsers just navigate. */
 @view-transition { navigation: auto; }

@@ -1,0 +1,592 @@
+---
+/**
+ * Gate 2: the design system, rendered from the real tokens.
+ * Every value on this page is read from src/styles/tokens.css at build time,
+ * and contrast ratios are calculated, not typed in.
+ * Internal page: not in the navigation and marked noindex.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/ui/Icon.astro';
+import TitleBlock from '../components/ui/TitleBlock.astro';
+import Dimension from '../components/ui/Dimension.astro';
+import RevisionCloud from '../components/ui/RevisionCloud.astro';
+import { icons, type IconName } from '../lib/icons';
+import tokensCss from '../styles/tokens.css?raw';
+import { dur, ease, stagger, distance } from '../motion/tokens';
+
+// ---- Read tokens --------------------------------------------------------
+type Token = { name: string; value: string; note: string };
+const tokens: Token[] = [...tokensCss.matchAll(/--([\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g)].map((m) => ({
+  name: m[1], value: m[2].trim(), note: m[3] ?? '',
+}));
+const byPrefix = (re: RegExp) => tokens.filter((t) => re.test(t.name));
+const colours = tokens.filter((t) => /^#[0-9a-f]{6}$/i.test(t.value));
+const hex = Object.fromEntries(colours.map((c) => [c.name, c.value.toLowerCase()]));
+const steps = byPrefix(/^step-/);
+const space = byPrefix(/^s-\d+$/);
+
+// ---- Contrast (WCAG 2.x relative luminance) ----------------------------
+const lum = (h: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+// Text pairings actually used in the system, with the size they are allowed at
+const pairSpecs: { fg: string; bg: string; use: string; large?: boolean }[] = [
+  { fg: 'blue-800', bg: 'paper', use: 'Body text and headings' },
+  { fg: 'blue-900', bg: 'paper', use: 'Display headings' },
+  { fg: 'blue-500', bg: 'paper', use: 'Links inside text, focus rings' },
+  { fg: 'grey-600', bg: 'paper', use: 'Captions and metadata' },
+  { fg: 'gold-700', bg: 'paper', use: 'Small gold text: labels, dimensions' },
+  { fg: 'gold-700', bg: 'blue-100', use: 'Small gold text on the blueprint tint', },
+  { fg: 'gold-500', bg: 'paper', use: 'Gold display type, 24 px and up only', large: true },
+  { fg: 'maroon-600', bg: 'paper', use: 'Errors, selected filters' },
+  { fg: 'paper', bg: 'maroon-600', use: 'Text on a selected chip or pressed button' },
+  { fg: 'paper', bg: 'blue-800', use: 'Primary button text' },
+  { fg: 'paper', bg: 'blue-900', use: 'Text in dark sections' },
+  { fg: 'gold-200', bg: 'blue-900', use: 'Gold text in dark sections' },
+  { fg: 'gold-500', bg: 'blue-900', use: 'Gold rules and small gold on ink' },
+];
+const pairs = pairSpecs.map((p) => {
+  const r = ratio(hex[p.fg], hex[p.bg]);
+  const need = p.large ? 3 : 4.5;
+  return { ...p, r, pass: r >= need, need };
+});
+
+// Swatch text colour: whichever of ink or paper reads better
+const onSwatch = (h: string) => (ratio(h, hex['blue-900']) > ratio(h, hex['paper']) ? 'var(--blue-900)' : 'var(--paper)');
+
+const pxRange = (v: string) => {
+  const m = v.match(/clamp\(([\d.]+)rem,.*,\s*([\d.]+)rem\)/);
+  return m ? `${Math.round(+m[1] * 16)}–${Math.round(+m[2] * 16)} px` : v;
+};
+const stepUse: Record<string, string> = {
+  'step--1': 'Captions, labels, hints',
+  'step-0': 'Body text',
+  'step-1': 'Intro paragraphs',
+  'step-2': 'Card and project titles',
+  'step-3': 'Sub-headings (h3)',
+  'step-4': 'Section headings (h2)',
+  'step-5': 'Page titles (h1)',
+  'step-display': 'Hero headline only',
+};
+
+const iconNames = Object.keys(icons) as IconName[];
+
+const toc = [
+  ['colour', 'Colour'], ['contrast', 'Contrast'], ['type', 'Typography'], ['space', 'Space and grid'],
+  ['drawing', 'Drawing marks'], ['buttons', 'Buttons and links'], ['forms', 'Form fields'],
+  ['icons', 'Icons'], ['logo', 'Logo'], ['motion', 'Motion'],
+] as const;
+---
+<Base title="Styleguide" description="The Kizito Woodworks design system: colour, type, space, components, icons and motion." noindex>
+  <header class="sg-hero drafting">
+    <div class="wrap">
+      <TitleBlock no="00" title="Design system" meta="Gate 2 review" />
+      <h1>Styleguide</h1>
+      <p class="lede">
+        Every colour, size, component and icon the site is built from. Values are read from the code at build
+        time, so this page is always current.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap sg">
+    <nav class="sg-toc" aria-label="Styleguide sections">
+      <ol role="list">
+        {toc.map(([id, label], i) => (
+          <li><a class="link" href={`#${id}`}><span class="label">{String(i + 1).padStart(2, '0')}</span> {label}</a></li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="sg-body">
+      <!-- 01 Colour -->
+      <section id="colour" class="sg-sec" aria-labelledby="colour-h">
+        <TitleBlock no="01" title="Colour" />
+        <h2 id="colour-h">Blue leads, <em>paper breathes.</em></h2>
+        <p class="sg-note">Blue does about 60% of the work, warm white about 30%. Gold and maroon share the last 10%.</p>
+        <div class="ratio" aria-hidden="true">
+          <span style="flex:60;background:var(--blue-800)"></span>
+          <span style="flex:30;background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule)"></span>
+          <span style="flex:7;background:var(--gold-500)"></span>
+          <span style="flex:3;background:var(--maroon-600)"></span>
+        </div>
+        <ul class="swatches" role="list">
+          {colours.map((c) => (
+            <li class="swatch">
+              <div class="swatch__chip" style={`background:${c.value};color:${onSwatch(c.value.toLowerCase())}`}>
+                <span class="label" style="color:inherit">{c.value.toUpperCase()}</span>
+              </div>
+              <p class="swatch__name">--{c.name}</p>
+              <p class="caption">{c.note}</p>
+              <p class="caption mono">on paper {ratio(c.value.toLowerCase(), hex['paper']).toFixed(2)}:1</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 02 Contrast -->
+      <section id="contrast" class="sg-sec" aria-labelledby="contrast-h">
+        <TitleBlock no="02" title="Contrast" meta="WCAG 2.2 AA" />
+        <h2 id="contrast-h">Every text pairing, <em>measured.</em></h2>
+        <p class="sg-note">AA needs 4.5:1 for normal text and 3:1 for large text (24 px, or 19 px bold). Pairings that fail are not allowed in the system.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Contrast table">
+          <table class="sg-table">
+            <thead><tr><th scope="col">Sample</th><th scope="col">Text on background</th><th scope="col">Used for</th><th scope="col">Ratio</th><th scope="col">AA</th></tr></thead>
+            <tbody>
+              {pairs.map((p) => (
+                <tr>
+                  <td><span class="pair" style={`color:var(--${p.fg});background:var(--${p.bg})`}>{p.large ? 'Aa Large' : 'Aa Text'}</span></td>
+                  <td class="mono">--{p.fg} on --{p.bg}</td>
+                  <td>{p.use}</td>
+                  <td class="mono">{p.r.toFixed(2)}:1</td>
+                  <td>
+                    {p.pass
+                      ? <span class="ok"><Icon name="check" size={18} /> Pass{p.large ? ' (large)' : ''}</span>
+                      : <span class="bad"><Icon name="close" size={18} /> Not allowed</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 Typography -->
+      <section id="type" class="sg-sec" aria-labelledby="type-h">
+        <TitleBlock no="03" title="Typography" />
+        <h2 id="type-h">Three voices, <em>each with one job.</em></h2>
+        <div class="families">
+          <div class="family">
+            <p class="family__sample" style="font-family:var(--font-display)">Zodiak <em>Italic</em></p>
+            <p class="label">Display and headings</p>
+            <p class="caption">Italic is used for one emphasised phrase per heading, set in gold.</p>
+          </div>
+          <div class="family">
+            <p class="family__sample" style="font-family:var(--font-body);font-weight:500">General Sans</p>
+            <p class="label">Body and interface</p>
+            <p class="caption">Regular 400 for reading, Medium 500 for buttons and labels, Semibold 600 sparingly.</p>
+          </div>
+          <div class="family">
+            <p class="family__sample" style="font-family:var(--font-mono);font-weight:500">IBM Plex Mono</p>
+            <p class="label">Technical labels</p>
+            <p class="caption">Only drawing numbers, dimensions and material codes. Always uppercase and tracked.</p>
+          </div>
+        </div>
+
+        <ul class="scale" role="list">
+          {[...steps].reverse().map((s) => (
+            <li class="scale__row">
+              <div class="scale__meta">
+                <span class="tok">--{s.name}</span>
+                <span class="caption">{pxRange(s.value)} · {stepUse[s.name]}</span>
+              </div>
+              <p
+                class="scale__sample"
+                style={`font-size:var(--${s.name});font-family:${['step--1', 'step-0', 'step-1'].includes(s.name) ? 'var(--font-body)' : 'var(--font-display)'}`}
+              >
+                {s.name === 'step-display' ? <em>Room.</em> : ['step--1', 'step-0', 'step-1'].includes(s.name) ? 'Wardrobes, kitchens, TV walls and reception counters, drawn to your space.' : <>Drawn to size, <em>made by hand.</em></>}
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        <div class="prose-sample">
+          <p class="label">Reading measure: 60–72 characters</p>
+          <p>
+            Body text is General Sans at 16 px on phones and 17 px on desktop, with a line height of 1.6. Lines stop at
+            about 66 characters so a paragraph is comfortable to read. <a class="link" href="#type">Text links</a> are
+            underlined, and the underline draws in from the left on hover.
+          </p>
+        </div>
+      </section>
+
+      <!-- 04 Space and grid -->
+      <section id="space" class="sg-sec" aria-labelledby="space-h">
+        <TitleBlock no="04" title="Space and grid" meta="4 px base" />
+        <h2 id="space-h">Measured, <em>not guessed.</em></h2>
+        <ul class="space" role="list">
+          {space.map((s) => (
+            <li>
+              <span class="tok">--{s.name}</span>
+              <span class="space__bar" style={`width:var(--${s.name})`}></span>
+              <span class="caption mono">{s.value}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="sg-note">Grid: 12 columns on desktop, 6 on tablet, 4 on phones. 24 px gutters. Margins scale from 16 to 80 px. Resize the window to see the columns change.</p>
+        <div class="grid grid-demo" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => <span class={`col col-${i + 1}`}>{i + 1}</span>)}
+        </div>
+        <div class="shapes">
+          <div><span class="shape" style="border-radius:0"></span><p class="caption">0 px corners: default</p></div>
+          <div><span class="shape" style="border-radius:var(--radius-field)"></span><p class="caption">2 px: form fields</p></div>
+          <div><span class="shape" style="border-radius:999px"></span><p class="caption">Pill: WhatsApp chip and filters</p></div>
+          <div><span class="shape shape--rule"></span><p class="caption">1 px blue rule at 15%</p></div>
+          <div><span class="shape shape--gold"></span><p class="caption">1 px gold: featured dividers</p></div>
+        </div>
+      </section>
+
+      <!-- 05 Drawing marks -->
+      <section id="drawing" class="sg-sec" aria-labelledby="drawing-h">
+        <TitleBlock no="05" title="Drawing marks" />
+        <h2 id="drawing-h">The language <em>of the drawing office.</em></h2>
+        <div class="marks">
+          <div class="mark">
+            <p class="label">Title block</p>
+            <TitleBlock no="02" title="Kitchens" meta="Scale 1:20" />
+            <p class="caption">Section labels. The scale or meta field is only used for real information.</p>
+          </div>
+          <div class="mark">
+            <p class="label">Dimension line</p>
+            <Dimension value="2400 mm" />
+            <div class="dim-v"><Dimension value="900 mm" orientation="vertical" /></div>
+            <p class="caption">Beside project photos, showing the project's real measurements. The values here are a specimen.</p>
+          </div>
+          <div class="mark">
+            <p class="label">Revision cloud</p>
+            <RevisionCloud>
+              <p><strong>Note:</strong> maroon appears here, on errors and on pressed or selected states. Nowhere else.</p>
+            </RevisionCloud>
+            <p class="caption">One callout per page at most.</p>
+          </div>
+          <div class="mark mark--paper">
+            <p class="label">Surfaces</p>
+            <div class="surfaces">
+              <div class="drafting surf">Drafting grid</div>
+              <div class="surf" style="background:var(--paper-pure);border:1px solid var(--rule)">Card</div>
+              <div class="surf on-dark">Ink section</div>
+            </div>
+            <p class="caption">The 8 px grid appears only in drawing sections.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 Buttons and links -->
+      <section id="buttons" class="sg-sec" aria-labelledby="buttons-h">
+        <TitleBlock no="06" title="Buttons and links" />
+        <h2 id="buttons-h">One clear action <em>per moment.</em></h2>
+        <p class="sg-note">Hover to see the arrow move; press and hold to see the maroon pressed state; use Tab to see focus rings. These buttons link back to this section.</p>
+        <div class="btn-board">
+          <div class="btn-row">
+            <a class="btn" href="#buttons">Primary <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--outline" href="#buttons">Secondary</a>
+            <a class="btn btn--chip btn--outline" href="#buttons">WhatsApp chip</a>
+            <a class="link" href="#buttons">Text link</a>
+          </div>
+          <div class="btn-row on-dark">
+            <a class="btn" href="#buttons">Primary <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--outline" href="#buttons">Secondary</a>
+            <a class="link" href="#buttons">Text link</a>
+          </div>
+        </div>
+        <ul class="rules" role="list">
+          <li>Primary: filled architectural blue, paper text, an arrow that moves 4 px on hover.</li>
+          <li>Secondary: 1 px outline that fills on hover.</li>
+          <li>Pressed: maroon. Minimum height 52 px (44 px for chips), so every target is easy to tap.</li>
+          <li>Focus: a 2 px drafting-blue ring, always visible on keyboard focus.</li>
+        </ul>
+      </section>
+
+      <!-- 07 Forms -->
+      <section id="forms" class="sg-sec" aria-labelledby="forms-h">
+        <TitleBlock no="07" title="Form fields" />
+        <h2 id="forms-h">Short forms, <em>clear errors.</em></h2>
+        <p class="sg-note">A working specimen. Press "Check the form" with empty fields to see error states. Nothing is sent from this page.</p>
+        <form class="sg-form" id="sg-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="f-name">Your name</label>
+            <input class="input" id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-err" />
+            <p class="field__error" id="f-name-err"><Icon name="close" size={16} /> Please tell us your name.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-phone">Phone or WhatsApp</label>
+            <input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+256" required pattern="[+0-9 ]{9,16}" aria-describedby="f-phone-hint f-phone-err" />
+            <p class="field__hint" id="f-phone-hint">We reply on WhatsApp if you prefer.</p>
+            <p class="field__error" id="f-phone-err"><Icon name="close" size={16} /> Enter a phone number with at least 9 digits.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-room">What are you planning?</label>
+            <select class="select" id="f-room" name="room" required aria-describedby="f-room-err">
+              <option value="">Choose one</option>
+              <option>Wardrobe or closet</option>
+              <option>Kitchen</option>
+              <option>TV wall</option>
+              <option>Office or reception</option>
+              <option>Something else</option>
+            </select>
+            <p class="field__error" id="f-room-err"><Icon name="close" size={16} /> Choose what you are planning.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-email">Email <span class="opt">(optional)</span></label>
+            <input class="input" id="f-email" name="email" type="email" autocomplete="email" aria-describedby="f-email-err" />
+            <p class="field__error" id="f-email-err"><Icon name="close" size={16} /> That email address doesn't look complete.</p>
+          </div>
+          <div class="field field--wide">
+            <label class="field__label" for="f-idea">Tell us the idea</label>
+            <textarea class="textarea" id="f-idea" name="idea" aria-describedby="f-idea-hint"></textarea>
+            <p class="field__hint" id="f-idea-hint">A rough size and a photo of the room are enough to start.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-photo">Photos of the room <span class="opt">(optional)</span></label>
+            <input class="file" id="f-photo" name="photo" type="file" accept="image/*" multiple />
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-off">Disabled field</label>
+            <input class="input" id="f-off" value="Not editable" disabled />
+          </div>
+          <fieldset class="field">
+            <legend class="field__label">Sector</legend>
+            <label class="choice"><input type="radio" name="sector" value="home" checked /> Home</label>
+            <label class="choice"><input type="radio" name="sector" value="business" /> Business</label>
+          </fieldset>
+          <fieldset class="field">
+            <legend class="field__label">Filter chips</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" checked /><span>Kitchens</span></label>
+              <label class="chip"><input type="checkbox" /><span>Wardrobes</span></label>
+              <label class="chip"><input type="checkbox" /><span>Offices</span></label>
+            </div>
+          </fieldset>
+          <label class="choice field--wide"><input type="checkbox" name="consent" /> You can contact me about this project.</label>
+          <div class="field--wide form-actions">
+            <button class="btn" type="submit">Check the form <span class="arrow" aria-hidden="true">→</span></button>
+            <p class="form-status" role="status" aria-live="polite" id="sg-status"></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- 08 Icons -->
+      <section id="icons" class="sg-sec" aria-labelledby="icons-h">
+        <TitleBlock no="08" title="Icons" meta="24 grid · 1.5 stroke" />
+        <h2 id="icons-h">Drawn with <em>a technical pen.</em></h2>
+        <p class="sg-note">Line only, square ends, no fills and no emoji. Shown at 24 px and at 48 px.</p>
+        <ul class="icons" role="list">
+          {iconNames.map((n) => (
+            <li>
+              <div class="icons__pair"><Icon name={n} /><Icon name={n} size={48} /></div>
+              <span class="caption mono">{n}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 09 Logo -->
+      <section id="logo" class="sg-sec" aria-labelledby="logo-h">
+        <TitleBlock no="09" title="Logo" meta="Round 3, awaiting approval" />
+        <h2 id="logo-h">Hammer, screwdriver <em>and drill.</em></h2>
+        <div class="logos">
+          <figure class="logo-tile">
+            <img src="/brand/k-lockup.svg" alt="Kizito Woodworks logo on warm white" width="583" height="190" />
+            <figcaption class="caption">Lockup on paper</figcaption>
+          </figure>
+          <figure class="logo-tile on-dark">
+            <img src="/brand/k-lockup-rev.svg" alt="Kizito Woodworks logo reversed on ink" width="583" height="190" />
+            <figcaption class="caption">Reversed on ink</figcaption>
+          </figure>
+          <figure class="logo-tile logo-tile--sizes">
+            <div class="sizes">
+              <img src="/brand/k-emblem.svg" alt="" width="96" height="96" />
+              <img src="/brand/k-emblem.svg" alt="" width="48" height="48" />
+              <img src="/brand/k-emblem.svg" alt="" width="32" height="32" />
+              <img src="/brand/k-emblem.svg" alt="" width="16" height="16" />
+            </div>
+            <figcaption class="caption">Emblem at 96, 48, 32 and 16 px (favicon)</figcaption>
+          </figure>
+        </div>
+        <ul class="rules" role="list">
+          <li>Clear space: the height of the "K" on every side.</li>
+          <li>Minimum lockup width: 150 px on screen. Below that, use the emblem alone.</li>
+          <li>Don't recolour, stretch, add shadows or place the paper lockup on a photo.</li>
+        </ul>
+      </section>
+
+      <!-- 10 Motion -->
+      <section id="motion" class="sg-sec" aria-labelledby="motion-h">
+        <TitleBlock no="10" title="Motion" />
+        <h2 id="motion-h">Motion shows <em>how things get made.</em></h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Motion tokens">
+          <table class="sg-table">
+            <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">dur.fast</td><td class="mono">{dur.fast} s</td><td>Hover, buttons</td></tr>
+              <tr><td class="mono">dur.base</td><td class="mono">{dur.base} s</td><td>Reveals, text lines</td></tr>
+              <tr><td class="mono">dur.slow</td><td class="mono">{dur.slow} s</td><td>Image masks</td></tr>
+              <tr><td class="mono">ease.craft</td><td class="mono">{ease.craft}</td><td>Default</td></tr>
+              <tr><td class="mono">ease.draft</td><td class="mono">{ease.draft}</td><td>Lines drawn in time with scroll</td></tr>
+              <tr><td class="mono">ease.settle</td><td class="mono">{ease.settle}</td><td>Marquee slowing down</td></tr>
+              <tr><td class="mono">stagger.lines</td><td class="mono">{stagger.lines} s</td><td>Headline lines</td></tr>
+              <tr><td class="mono">distance.reveal</td><td class="mono">{distance.reveal} px</td><td>The most anything travels</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sg-note">Live demos below. With reduced motion switched on, they fade in and nothing slides. Phase 3 adds the marquee, parallax, magnetic buttons and the rest here.</p>
+        <div class="demos">
+          <div class="demo">
+            <p class="label">data-reveal="lines"</p>
+            <p class="demo__lines" data-reveal="lines">Every line rises out of its own mask, <em>one after another.</em></p>
+          </div>
+          <div class="demo">
+            <p class="label">data-reveal="fade"</p>
+            <p data-reveal="fade" class="demo__fade">A small rise and fade for paragraphs and cards.</p>
+          </div>
+          <div class="demo">
+            <p class="label">data-draw="scrub"</p>
+            <svg data-draw="scrub" viewBox="0 0 320 140" class="demo__draw" role="img" aria-label="Kitchen base units drawn as you scroll">
+              <g fill="none" stroke="currentColor" stroke-width="1.5">
+                <path data-line d="M10 30H310" />
+                <path data-line d="M20 40H300V120H20Z" />
+                <path data-line d="M90 40V120M160 40V120M230 40V120" />
+                <path data-line d="M20 66H90M20 93H90" />
+                <path data-line stroke-width="2.5" d="M45 52H65M45 79H65M45 106H65M120 56V70M190 56V70M260 56V70" />
+                <path data-line d="M10 130H310" />
+              </g>
+            </svg>
+            <p class="caption">Draws in step with your scroll, forwards and back.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Specimen form: shows validation states; never sends anything.
+  const form = document.getElementById('sg-form') as HTMLFormElement | null;
+  const status = document.getElementById('sg-status');
+  if (form && status) {
+    const check = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const field = el.closest('.field');
+      const bad = !el.checkValidity();
+      field?.toggleAttribute('data-invalid', bad);
+      el.setAttribute('aria-invalid', String(bad));
+      return !bad;
+    };
+    const controls = [...form.querySelectorAll<HTMLInputElement>('.input:not(:disabled), .select, .textarea')];
+    // Errors appear on submit and clear as soon as the field is fixed. Nothing is checked on blur,
+    // because a message disappearing on blur shifts the layout under the pointer and swallows the click.
+    controls.forEach((el) => {
+      const recheck = () => { if (el.closest('.field')?.hasAttribute('data-invalid')) check(el); };
+      el.addEventListener('input', recheck);
+      el.addEventListener('change', recheck);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const results = controls.map(check);
+      const firstBad = controls[results.indexOf(false)];
+      if (firstBad) {
+        const n = results.filter((r) => !r).length;
+        status.textContent = n === 1 ? '1 field needs attention.' : `${n} fields need attention.`;
+        firstBad.focus();
+      } else {
+        status.textContent = 'Everything checks out. This is a specimen, so nothing was sent.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .sg-hero { padding-block: var(--s-9) var(--s-8); border-bottom: 1px solid var(--rule); }
+  .sg-hero .wrap { display: grid; gap: var(--s-5); }
+  .sg-hero h1 { font-size: var(--step-display); line-height: 0.95; color: var(--blue-900); }
+  .lede { font-size: var(--step-1); max-width: 46ch; }
+
+  .sg { display: grid; gap: var(--s-8); padding-block: var(--s-8) var(--section); }
+  @media (min-width: 1100px) { .sg { grid-template-columns: 200px 1fr; } }
+  .sg-toc ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+  @media (min-width: 1100px) {
+    .sg-toc ol { position: sticky; top: 110px; flex-direction: column; }
+  }
+  .sg-toc .label { color: var(--gold-700); }
+
+  .sg-body { display: grid; gap: var(--s-10); min-width: 0; }
+  .sg-sec { display: grid; gap: var(--s-5); scroll-margin-top: 100px; min-width: 0; }
+  .sg-sec h2 { font-size: var(--step-4); color: var(--blue-900); }
+  .sg-sec h2 em { color: var(--gold-700); }
+  .sg-note { max-width: var(--measure); color: var(--grey-600); }
+  .mono { font-family: var(--font-mono); font-size: var(--step--1); }
+  .tok { font: 500 var(--step--1) / 1.3 var(--font-mono); color: var(--blue-900); }
+
+  .ratio { display: flex; height: 40px; }
+  .swatches { list-style: none; padding: 0; display: grid; gap: var(--s-6) var(--gutter); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .swatch { display: grid; gap: var(--s-1); align-content: start; }
+  .swatch__chip { aspect-ratio: 4 / 3; display: flex; align-items: flex-end; padding: var(--s-3); box-shadow: inset 0 0 0 1px var(--rule); margin-bottom: var(--s-2); }
+  .swatch__name { font: 500 var(--step-0) var(--font-mono); font-size: var(--step--1); color: var(--blue-900); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); }
+  .table-wrap:focus-visible { outline: 2px solid var(--focus); }
+  .sg-table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: var(--step--1); }
+  .sg-table th { text-align: left; font: 500 var(--step--1) var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--grey-600); background: var(--paper-pure); }
+  .sg-table th, .sg-table td { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .sg-table tr:last-child td { border-bottom: 0; }
+  .pair { display: inline-block; padding: 6px 12px; font-weight: 500; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--rule); }
+  .ok, .bad { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; }
+  .ok { color: var(--blue-800); }
+  .bad { color: var(--maroon-600); }
+
+  .families { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .family { display: grid; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--rule); background: var(--paper-pure); align-content: start; }
+  .family__sample { font-size: var(--step-3); line-height: 1.1; color: var(--blue-900); margin-bottom: var(--s-2); }
+  .family__sample em { color: var(--gold-700); }
+  .scale { list-style: none; padding: 0; }
+  .scale__row { display: grid; gap: var(--s-3); padding-block: var(--s-5); border-top: 1px solid var(--rule); }
+  @media (min-width: 800px) { .scale__row { grid-template-columns: 220px 1fr; align-items: baseline; } }
+  .scale__meta { display: grid; gap: 2px; }
+  .scale__sample { line-height: 1.1; color: var(--blue-900); }
+  .scale__sample em { color: var(--gold-700); }
+  .prose-sample { display: grid; gap: var(--s-3); max-width: var(--measure); padding: var(--s-5); border-left: 1px solid var(--gold-500); }
+
+  .space { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
+  .space li { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: var(--s-3); }
+  .space__bar { height: 12px; background: var(--blue-500); max-width: 100%; }
+  .space .caption { grid-column: 2; margin-top: -4px; }
+  .grid-demo { margin-top: var(--s-2); }
+  .grid-demo .col { display: grid; place-items: center; height: 64px; background: color-mix(in srgb, var(--blue-500) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue-500) 35%, transparent); font: 500 var(--step--1) var(--font-mono); color: var(--blue-800); }
+  @media (max-width: 699px) { .grid-demo .col:nth-child(n + 5) { display: none; } }
+  @media (min-width: 700px) and (max-width: 1023px) { .grid-demo .col:nth-child(n + 7) { display: none; } }
+  .shapes { display: flex; flex-wrap: wrap; gap: var(--s-6); margin-top: var(--s-5); }
+  .shapes > div { display: grid; gap: var(--s-2); justify-items: start; }
+  .shape { width: 120px; height: 52px; border: 1px solid var(--grey-600); background: var(--paper-pure); }
+  .shape--rule { border: 0; border-top: 1px solid var(--rule); background: none; height: 26px; margin-top: 26px; }
+  .shape--gold { border: 0; border-top: 1px solid var(--gold-500); background: none; height: 26px; margin-top: 26px; }
+
+  .marks { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .mark { display: grid; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--rule); background: var(--paper-pure); align-content: start; }
+  .dim-v { height: 140px; width: 40px; }
+  .surfaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
+  .surf { display: grid; place-items: end start; height: 100px; padding: var(--s-2); font-size: var(--step--1); font-weight: 500; }
+
+  .btn-board { display: grid; border: 1px solid var(--rule); }
+  .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); padding: var(--s-6); }
+  .rules { padding-left: 1.2em; display: grid; gap: var(--s-2); max-width: var(--measure); }
+  .rules li::marker { color: var(--gold-500); }
+
+  .sg-form { display: grid; gap: var(--s-6) var(--gutter); padding: var(--s-6); border: 1px solid var(--rule); background: color-mix(in srgb, var(--paper-pure) 60%, transparent); }
+  @media (min-width: 800px) { .sg-form { grid-template-columns: 1fr 1fr; } .field--wide { grid-column: 1 / -1; } }
+  .form-actions { display: grid; gap: var(--s-4); justify-items: start; }
+
+  .icons { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+  .icons li { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: grid; gap: var(--s-3); justify-items: center; padding: var(--s-5) var(--s-3); background: var(--paper); color: var(--blue-800); }
+  .icons__pair { display: flex; align-items: center; gap: var(--s-5); height: 52px; }
+
+  .logos { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .logo-tile { display: grid; gap: var(--s-4); padding: var(--s-6); border: 1px solid var(--rule); background: var(--paper-pure); align-content: space-between; }
+  .logo-tile img { width: 100%; max-width: 280px; height: auto; }
+  .logo-tile.on-dark { background: var(--blue-900); }
+  .logo-tile.on-dark .caption { color: color-mix(in srgb, var(--paper) 80%, transparent); }
+  .sizes { display: flex; align-items: flex-end; gap: var(--s-5); }
+  .sizes img { width: auto; }
+
+  .demos { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .demo { display: grid; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--rule); background: var(--paper-pure); align-content: start; }
+  .demo__lines { font: 400 var(--step-3) / 1.1 var(--font-display); color: var(--blue-900); }
+  .demo__lines em { color: var(--gold-700); }
+  .demo__fade { font-size: var(--step-1); }
+  .demo__draw { width: 100%; height: auto; color: var(--blue-500); }
+</style>

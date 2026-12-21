@@ -1,0 +1,37 @@
+---
+/**
+ * A dimension line with ticks and a value, as on a working drawing.
+ * Use only with a real measurement from a project entry.
+ */
+interface Props {
+  value: string;
+  orientation?: 'horizontal' | 'vertical';
+  class?: string;
+}
+const { value, orientation = 'horizontal', class: cls } = Astro.props;
+---
+<span class:list={['dim', `dim--${orientation}`, cls]}>
+  <span class="dim__line" aria-hidden="true"></span>
+  <span class="dim__value label">{value}</span>
+  <span class="dim__line" aria-hidden="true"></span>
+</span>
+
+<style>
+  .dim { --c: var(--gold-700); display: flex; align-items: center; gap: var(--s-2); color: var(--c); }
+  .dim__value { color: var(--c); white-space: nowrap; }
+  .dim__line { flex: 1; height: 1px; background: currentColor; position: relative; min-width: 16px; }
+  .dim__line:first-child::before, .dim__line:last-child::after {
+    /* 45° architectural ticks */
+    content: ''; position: absolute; top: 50%; width: 1px; height: 13px; background: currentColor;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .dim__line:first-child::before { left: 0; }
+  .dim__line:last-child::after { right: 0; }
+  .dim--vertical { flex-direction: column; height: 100%; }
+  .dim--vertical .dim__line { width: 1px; height: auto; min-width: 0; min-height: 16px; }
+  .dim--vertical .dim__line:first-child::before, .dim--vertical .dim__line:last-child::after { width: 13px; height: 1px; left: 50%; transform: translateX(-50%) rotate(-45deg); }
+  .dim--vertical .dim__line:first-child::before { top: 0; }
+  .dim--vertical .dim__line:last-child::after { top: auto; bottom: 0; }
+  .dim--vertical .dim__value { writing-mode: vertical-rl; transform: rotate(180deg); }
+  :global(.on-dark) .dim { --c: var(--gold-200); }
+</style>

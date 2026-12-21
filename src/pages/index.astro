@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import TitleBlock from '../components/ui/TitleBlock.astro';
 import { getSite, whatsappUrl } from '../lib/site';
 import closet from '../assets/projects/closet.jpg';
 import tvWall from '../assets/projects/tv-wall.jpg';
@@ -36,7 +37,7 @@ const services = [
   <section class="hero drafting">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <p class="label">Sheet 01 · Bespoke furniture and interiors · {site.country}</p>
+        <TitleBlock no="01" title="Bespoke furniture and interiors" meta={site.country} />
         <h1 data-reveal="lines">Bring us the idea. <em>We'll build the room.</em></h1>
         <p class="intro" data-reveal="fade">
           Wardrobes, kitchens, TV walls, reception counters and the joinery around them,
@@ -77,7 +78,7 @@ const services = [
   <section class="section work" aria-labelledby="work-h">
     <div class="wrap">
       <header class="sec-head">
-        <p class="label">Sheet 02 · Recent work</p>
+        <TitleBlock no="02" title="Recent work" />
         <h2 id="work-h" data-reveal="lines">Made in our workshop, <em>fitted in yours.</em></h2>
       </header>
       <ul class="work__list" role="list">
@@ -102,7 +103,7 @@ const services = [
   <section class="section on-dark services" aria-labelledby="svc-h">
     <div class="wrap">
       <header class="sec-head">
-        <p class="label">Sheet 03 · What we make</p>
+        <TitleBlock no="03" title="What we make" />
         <h2 id="svc-h" data-reveal="lines">One workshop, <em>from sketch to fitting.</em></h2>
       </header>
       <ol class="svc" role="list">
@@ -119,7 +120,7 @@ const services = [
 
   <section class="section start drafting" aria-labelledby="start-h">
     <div class="wrap start__inner">
-      <p class="label">Sheet 04 · Start a project</p>
+      <TitleBlock no="04" title="Start a project" />
       <h2 id="start-h" data-reveal="lines">A photo of the room and a rough size <em>is enough to begin.</em></h2>
       <div class="ctas">
         <a class="btn" href={wa} rel="noopener" target="_blank">Message us on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
